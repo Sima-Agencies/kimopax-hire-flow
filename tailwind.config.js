@@ -13,6 +13,14 @@ export default {
   			sm: 'calc(var(--radius) - 4px)'
   		},
   		colors: {
+  			navy: '#071D30',
+  			brand: { DEFAULT: '#249BC5', dark: '#1B7EA3', soft: '#EAF4FA' },
+  			mist: '#DCECF6',
+  			ink: '#20252A',
+  			sand: '#F5F6F8',
+  			grass: '#31965A',
+  			sun: '#F2CB36',
+  			brick: '#DF4B45',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
@@ -69,6 +77,11 @@ export default {
   			body: ['var(--font-body)'],
   			display: ['var(--font-display)'],
   			mono: ['var(--font-mono)']
+  		},
+  		boxShadow: {
+  			card: '0 22px 50px -30px rgba(7,29,48,0.45)',
+  			float: '0 14px 34px -14px rgba(7,29,48,0.32)',
+  			soft: '0 10px 30px -22px rgba(7,29,48,0.5)'
   		},
   		keyframes: {
   			'accordion-down': {

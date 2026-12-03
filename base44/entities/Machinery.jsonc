@@ -1,0 +1,144 @@
+{
+  "name": "Machinery",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "manufacturer": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "gallery": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hourly_rate": {
+      "type": "number"
+    },
+    "daily_rate": {
+      "type": "number"
+    },
+    "weekly_rate": {
+      "type": "number"
+    },
+    "min_hours": {
+      "type": "number"
+    },
+    "specs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "operator_available": {
+      "type": "boolean"
+    },
+    "operator_rate": {
+      "type": "number"
+    },
+    "fuel_included": {
+      "type": "boolean"
+    },
+    "delivery_base_fee": {
+      "type": "number"
+    },
+    "transport_rate_per_km": {
+      "type": "number"
+    },
+    "supplier_id": {
+      "type": "string"
+    },
+    "supplier_name": {
+      "type": "string"
+    },
+    "depot_label": {
+      "type": "string"
+    },
+    "province": {
+      "type": "string"
+    },
+    "lat": {
+      "type": "number"
+    },
+    "lng": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "available",
+        "on_hire",
+        "maintenance"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ]
+    },
+    "inspected": {
+      "type": "boolean"
+    },
+    "gps_tracking": {
+      "type": "boolean"
+    },
+    "insurance_included": {
+      "type": "boolean"
+    },
+    "rating": {
+      "type": "number"
+    },
+    "reviews_count": {
+      "type": "number"
+    },
+    "is_demo": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "name",
+    "category",
+    "hourly_rate"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "name": "Booking",
+  "type": "object",
+  "properties": {
+    "reference": {
+      "type": "string"
+    },
+    "machinery_id": {
+      "type": "string"
+    },
+    "machinery_name": {
+      "type": "string"
+    },
+    "machinery_image": {
+      "type": "string"
+    },
+    "supplier_id": {
+      "type": "string"
+    },
+    "supplier_name": {
+      "type": "string"
+    },
+    "user_email": {
+      "type": "string"
+    },
+    "user_name": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "project_name": {
+      "type": "string"
+    },
+    "delivery_address": {
+      "type": "string"
+    },
+    "delivery_lat": {
+      "type": "number"
+    },
+    "delivery_lng": {
+      "type": "number"
+    },
+    "start_date": {
+      "type": "string"
+    },
+    "start_time": {
+      "type": "string"
+    },
+    "hours": {
+      "type": "number"
+    },
+    "days": {
+      "type": "number"
+    },
+    "distance_km": {
+      "type": "number"
+    },
+    "hourly_rate": {
+      "type": "number"
+    },
+    "rental_subtotal": {
+      "type": "number"
+    },
+    "delivery_cost": {
+      "type": "number"
+    },
+    "collection_cost": {
+      "type": "number"
+    },
+    "operator_cost": {
+      "type": "number"
+    },
+    "subtotal_excl_vat": {
+      "type": "number"
+    },
+    "vat_amount": {
+      "type": "number"
+    },
+    "total": {
+      "type": "number"
+    },
+    "with_operator": {
+      "type": "boolean"
+    },
+    "include_collection": {
+      "type": "boolean"
+    },
+    "contact_name": {
+      "type": "string"
+    },
+    "contact_phone": {
+      "type": "string"
+    },
+    "site_notes": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "confirmed",
+        "preparing",
+        "dispatched",
+        "en_route",
+        "on_site",
+        "in_progress",
+        "collection",
+        "completed",
+        "cancelled"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "blue",
+        "blue",
+        "blue",
+        "purple",
+        "green",
+        "yellow",
+        "green",
+        "red"
+      ]
+    },
+    "is_demo": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "reference",
+    "machinery_id",
+    "total"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "name": "MachineryCategory",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "slug": {
+      "type": "string"
+    },
+    "blurb": {
+      "type": "string"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "layout": {
+      "type": "string",
+      "enum": [
+        "large",
+        "small"
+      ],
+      "enumColors": [
+        "blue",
+        "gray"
+      ]
+    },
+    "order": {
+      "type": "number"
+    },
+    "is_demo": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "name",
+    "slug"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -12,12 +12,16 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Base44 App" },
-      { name: "description", content: "A full-stack Base44 app built with TanStack Start." },
+      { title: "Kimopax — Machinery Hire & Engineering Solutions" },
+      { name: "description", content: "Hire machinery, drilling rigs and earthmoving equipment from vetted suppliers across South Africa, and request water, geotechnical, environmental and civil engineering services." },
+      { name: "theme-color", content: "#071D30" },
     ],
     // No icon link: the platform adds the app's logo when serving.
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" },
     ],
   }),
   errorComponent: DefaultCatchBoundary,

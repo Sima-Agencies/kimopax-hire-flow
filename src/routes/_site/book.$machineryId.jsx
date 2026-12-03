@@ -1,0 +1,490 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { CheckCircle2, ChevronLeft, Loader2, MapPin } from "lucide-react";
+import { toast } from "sonner";
+import { base44 } from "@/api/base44Client";
+import { Image } from "@/components/ui/image";
+import TopBar from "@/components/TopBar";
+import { useAuth } from "@/lib/AuthContext";
+import { formatZAR } from "@/lib/format";
+import { roadDistanceKm, travelMinutes } from "@/lib/geo";
+import { buildQuote } from "@/lib/pricing";
+import { createBooking } from "@/lib/server-fns";
+import { useSiteLocation } from "@/hooks/useSiteLocation";
+
+export const Route = createFileRoute("/_site/book/$machineryId")({
+  validateSearch: (search) => ({ mode: search.mode === "quote" ? "quote" : "book" }),
+  head: () => ({ meta: [{ title: "Book machinery | Kimopax" }] }),
+  component: BookingPage,
+});
+
+const STEPS = ["Rental", "Site", "Review"];
+
+function BookingPage() {
+  const { machineryId } = Route.useParams();
+  const { mode } = Route.useSearch();
+  const navigate = useNavigate();
+  const { isAuthenticated, user, navigateToLogin } = useAuth();
+  const { location } = useSiteLocation();
+  const submitBooking = useServerFn(createBooking);
+
+  const [machine, setMachine] = useState(null);
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [step, setStep] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [confirmed, setConfirmed] = useState(null);
+  const [error, setError] = useState("");
+
+  const [date, setDate] = useState("");
+  const [time, setTime] = useState("07:00");
+  const [hours, setHours] = useState(8);
+  const [withOperator, setWithOperator] = useState(false);
+  const [includeCollection, setIncludeCollection] = useState(true);
+  const [address, setAddress] = useState("");
+  const [contactName, setContactName] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [notes, setNotes] = useState("");
+  const [projectId, setProjectId] = useState("");
+
+  useEffect(() => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    setDate(tomorrow.toISOString().slice(0, 10));
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const record = await base44.entities.Machinery.get(machineryId);
+        if (!active) return;
+        setMachine(record);
+        if (isAuthenticated) {
+          const mine = await base44.entities.Project.list({ sort: "-created_date", limit: 20 });
+          if (active) setProjects(mine?.items || []);
+        }
+      } catch {
+        if (active) setMachine(null);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [machineryId, isAuthenticated]);
+
+  useEffect(() => {
+    if (user?.full_name) setContactName((value) => value || user.full_name);
+    if (user?.email) setContactPhone((value) => value);
+  }, [user]);
+
+  const distanceKm = useMemo(() => {
+    if (!machine) return 0;
+    return roadDistanceKm(location, { lat: machine.lat, lng: machine.lng });
+  }, [machine, location]);
+
+  const quote = useMemo(() => {
+    if (!machine) return null;
+    return buildQuote({ machine, hours, distanceKm, withOperator, includeCollection });
+  }, [machine, hours, distanceKm, withOperator, includeCollection]);
+
+  const canContinue =
+    step === 0
+      ? Boolean(date) && hours > 0
+      : step === 1
+        ? address.trim().length > 3 && contactName.trim().length > 1 && contactPhone.trim().length > 5
+        : true;
+
+  const submit = async () => {
+    if (!machine) return;
+    if (!isAuthenticated) {
+      navigateToLogin();
+      return;
+    }
+    setSubmitting(true);
+    setError("");
+    try {
+      const result = await submitBooking({
+        data: {
+          machineryId: machine.id,
+          startDate: date,
+          startTime: time,
+          hours: Number(hours),
+          withOperator,
+          includeCollection,
+          deliveryAddress: address,
+          deliveryLat: location.lat,
+          deliveryLng: location.lng,
+          contactName,
+          contactPhone,
+          siteNotes: notes,
+          projectId: projectId || undefined,
+          projectName: projects.find((item) => item.id === projectId)?.name,
+        },
+      });
+      setConfirmed(result.booking);
+      setStep(3);
+    } catch (submitError) {
+      setError(submitError?.message || "The booking could not be submitted. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex h-[70vh] items-center justify-center text-ink/40">
+        <Loader2 className="h-5 w-5 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!machine || !quote) {
+    return (
+      <div className="px-5 pt-20 text-center">
+        <p className="text-[14px] font-semibold text-navy">This machine is no longer available</p>
+        <Link to="/machinery" className="mt-3 inline-block rounded-full bg-navy px-4 py-2 text-[11px] text-white">
+          Back to marketplace
+        </Link>
+      </div>
+    );
+  }
+
+  if (step === 3 && confirmed) {
+    return (
+      <div className="px-5 pb-10 pt-16">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-grass/10 text-grass">
+          <CheckCircle2 className="h-8 w-8" />
+        </div>
+        <h1 className="mt-5 text-center text-[19px] font-semibold text-navy">
+          {mode === "quote" ? "Quotation requested" : "Booking request sent"}
+        </h1>
+        <p className="mt-2 text-center text-[11.5px] font-light leading-relaxed text-ink/55">
+          Reference {confirmed.reference}. The supplier confirms availability before the machine is reserved for your
+          date.
+        </p>
+
+        <div className="mt-6 rounded-[22px] border border-black/5 p-4">
+          <div className="flex items-center gap-3">
+            <Image src={confirmed.machinery_image} alt={confirmed.machinery_name} className="h-14 w-16 rounded-xl" />
+            <div className="min-w-0">
+              <p className="truncate text-[12.5px] font-semibold text-navy">{confirmed.machinery_name}</p>
+              <p className="truncate text-[10px] text-ink/45">{confirmed.supplier_name}</p>
+              <p className="text-[10px] text-ink/45">
+                {confirmed.start_date} · {confirmed.hours} hours
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center justify-between border-t border-black/5 pt-3">
+            <p className="text-[11px] text-ink/50">Estimated total</p>
+            <p className="text-[14px] font-semibold text-navy">{formatZAR(confirmed.total)}</p>
+          </div>
+        </div>
+
+        <Link
+          to="/bookings/$bookingId"
+          params={{ bookingId: confirmed.id }}
+          className="mt-5 block rounded-full bg-navy py-3 text-center text-[12px] font-semibold text-white"
+        >
+          Track this booking
+        </Link>
+        <button
+          type="button"
+          onClick={() => navigate({ to: "/machinery" })}
+          className="mt-2 w-full rounded-full border border-black/10 py-3 text-[12px] font-medium text-ink/60"
+        >
+          Keep browsing machinery
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pb-40">
+      <div className="rounded-b-[26px] bg-navy px-5 pb-5 pt-6">
+        <TopBar
+          light
+          title={mode === "quote" ? "Request a quotation" : "Book machinery"}
+          subtitle={machine.name}
+          onBack={() => (step === 0 ? navigate({ to: "/machinery/$machineryId", params: { machineryId } }) : setStep(step - 1))}
+        />
+        <div className="mt-4 flex items-center gap-1.5">
+          {STEPS.map((label, index) => (
+            <div key={label} className="flex-1">
+              <div className={`h-1 rounded-full ${index <= step ? "bg-brand" : "bg-white/15"}`} />
+              <p className={`mt-1.5 text-[8.5px] ${index <= step ? "text-white" : "text-white/35"}`}>{label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="px-5 pt-5">
+        {step === 0 && (
+          <>
+            <div className="flex gap-3 rounded-[20px] border border-black/5 p-2.5">
+              <Image src={machine.image_url} alt={machine.name} className="h-[70px] w-[82px] rounded-2xl" />
+              <div className="min-w-0 flex-1 py-1">
+                <p className="truncate text-[12.5px] font-semibold text-navy">{machine.name}</p>
+                <p className="truncate text-[10px] text-ink/45">{machine.supplier_name}</p>
+                <p className="mt-1 text-[12px] font-semibold text-brand">
+                  {formatZAR(machine.hourly_rate)}
+                  <span className="text-[9px] font-normal text-ink/40">/hour</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Start date</p>
+                <input
+                  type="date"
+                  value={date}
+                  onChange={(event) => setDate(event.target.value)}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-black/10 px-3 text-[12px] text-navy"
+                />
+              </div>
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Start time</p>
+                <input
+                  type="time"
+                  value={time}
+                  onChange={(event) => setTime(event.target.value)}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-black/10 px-3 text-[12px] text-navy"
+                />
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Rental hours</p>
+                <p className="text-[12px] font-semibold text-navy">{hours} hours</p>
+              </div>
+              <input
+                type="range"
+                min={Math.max(1, machine.min_hours || 1)}
+                max={80}
+                step={1}
+                value={hours}
+                onChange={(event) => setHours(Number(event.target.value))}
+                className="mt-2 w-full accent-[#249BC5]"
+              />
+              <div className="mt-1 flex gap-1.5">
+                {[4, 8, 24, 40].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setHours(preset)}
+                    className={`rounded-full px-3 py-1.5 text-[10px] font-medium ${
+                      hours === preset ? "bg-navy text-white" : "bg-sand text-ink/55"
+                    }`}
+                  >
+                    {preset}h
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-[9.5px] text-ink/40">Minimum hire is {machine.min_hours} hours.</p>
+            </div>
+
+            <ToggleRow
+              label="Include an operator"
+              description={
+                machine.operator_available
+                  ? machine.operator_rate > 0
+                    ? `${formatZAR(machine.operator_rate)} per hour`
+                    : "Included with this machine"
+                  : "No operator available for this machine"
+              }
+              checked={withOperator && machine.operator_available}
+              disabled={!machine.operator_available}
+              onChange={setWithOperator}
+            />
+            <ToggleRow
+              label="Delivery and collection"
+              description="Two journeys. Turn off for delivery only."
+              checked={includeCollection}
+              onChange={setIncludeCollection}
+            />
+
+            <div className="mt-4 flex items-start gap-2 rounded-2xl bg-mist/60 px-3.5 py-3">
+              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
+              <p className="text-[10px] leading-relaxed text-ink/55">
+                Delivery is calculated from your site at {location.label}. You can change it on the next step.
+              </p>
+            </div>
+          </>
+        )}
+
+        {step === 1 && (
+          <>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Delivery location</p>
+            <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-brand">
+              <MapPin className="h-3 w-3" /> {location.label}
+            </p>
+            <input
+              value={address}
+              onChange={(event) => setAddress(event.target.value)}
+              placeholder="Site address or farm description"
+              className="mt-2 h-11 w-full rounded-xl border border-black/10 px-3 text-[12px] text-navy outline-none placeholder:text-ink/35"
+            />
+            <p className="mt-1 text-[9.5px] text-ink/40">
+              Estimated road distance from the depot: {distanceKm} km · {travelMinutes(distanceKm)} min including loading.
+            </p>
+
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Site contact</p>
+                <input
+                  value={contactName}
+                  onChange={(event) => setContactName(event.target.value)}
+                  placeholder="Full name"
+                  className="mt-1.5 h-11 w-full rounded-xl border border-black/10 px-3 text-[12px] text-navy outline-none placeholder:text-ink/35"
+                />
+              </div>
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Phone</p>
+                <input
+                  value={contactPhone}
+                  onChange={(event) => setContactPhone(event.target.value)}
+                  placeholder="+27 ..."
+                  className="mt-1.5 h-11 w-full rounded-xl border border-black/10 px-3 text-[12px] text-navy outline-none placeholder:text-ink/35"
+                />
+              </div>
+            </div>
+
+            <p className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-ink/40">Site access notes</p>
+            <textarea
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              rows={3}
+              placeholder="Gate access, ground conditions, low-bed access, permits"
+              className="mt-1.5 w-full rounded-xl border border-black/10 px-3 py-2.5 text-[12px] text-navy outline-none placeholder:text-ink/35"
+            />
+
+            <p className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-ink/40">Project</p>
+            <select
+              value={projectId}
+              onChange={(event) => setProjectId(event.target.value)}
+              className="mt-1.5 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-[12px] text-navy"
+            >
+              <option value="">Not linked to a project</option>
+              {projects.map((project) => (
+                <option key={project.id} value={project.id}>
+                  {project.name}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <div className="rounded-[22px] border border-black/5 p-4">
+              <p className="text-[12px] font-semibold text-navy">Estimated quotation</p>
+              <div className="mt-3 space-y-1.5">
+                <Row label={`Rental · ${quote.billableHours} hours`} value={formatZAR(quote.rental)} />
+                <Row label="Delivery" value={formatZAR(quote.delivery)} />
+                {includeCollection && <Row label="Collection" value={formatZAR(quote.collection)} />}
+                {quote.operator > 0 && <Row label="Operator" value={formatZAR(quote.operator)} />}
+                <Row label="Subtotal excl. VAT" value={formatZAR(quote.subtotal)} />
+                <Row label="VAT (15%)" value={formatZAR(quote.vat)} />
+              </div>
+              <div className="mt-3 flex items-center justify-between border-t border-black/5 pt-3">
+                <p className="text-[12px] font-semibold text-navy">Estimated total</p>
+                <p className="text-[16px] font-semibold text-brand">{formatZAR(quote.total)}</p>
+              </div>
+            </div>
+
+            <div className="mt-3 space-y-2 rounded-[22px] bg-sand px-4 py-3.5">
+              <Detail label="Machine" value={machine.name} />
+              <Detail label="Supplier" value={machine.supplier_name} />
+              <Detail label="Date" value={`${date} at ${time}`} />
+              <Detail label="Site" value={address} />
+              <Detail label="Contact" value={`${contactName} · ${contactPhone}`} />
+              <Detail label="Distance" value={`${distanceKm} km`} />
+            </div>
+
+            <p className="mt-3 text-[9.5px] leading-relaxed text-ink/45">
+              This is an estimate. The supplier confirms availability, final rates and transport before the machine is
+              reserved. Cancellation within 24 hours of dispatch may carry a transport charge.
+            </p>
+
+            {error && <p className="mt-3 rounded-xl bg-brick/10 px-3 py-2 text-[10.5px] text-brick">{error}</p>}
+          </>
+        )}
+      </div>
+
+      <div className="fixed inset-x-0 bottom-[84px] z-30 mx-auto w-full max-w-[480px] px-4">
+        <div className="flex items-center gap-2 rounded-[22px] bg-navy px-4 py-3 shadow-float">
+          <div className="flex-1">
+            <p className="text-[8.5px] uppercase tracking-wider text-white/45">Estimated total</p>
+            <p className="text-[13px] font-semibold text-white">{formatZAR(quote.total)}</p>
+          </div>
+          {step > 0 && (
+            <button
+              type="button"
+              onClick={() => setStep(step - 1)}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white"
+              aria-label="Previous step"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={!canContinue || submitting}
+            onClick={() => (step === 2 ? submit() : setStep(step + 1))}
+            className="rounded-full bg-white px-4 py-2.5 text-[11.5px] font-semibold text-navy disabled:opacity-40"
+          >
+            {submitting ? "Sending" : step === 2 ? (mode === "quote" ? "Request quote" : "Confirm request") : "Continue"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ToggleRow({ label, description, checked, onChange, disabled }) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className="mt-3 flex w-full items-center justify-between gap-3 rounded-2xl border border-black/5 px-4 py-3 text-left disabled:opacity-50"
+    >
+      <span>
+        <span className="block text-[11.5px] font-medium text-navy">{label}</span>
+        <span className="block text-[9.5px] text-ink/45">{description}</span>
+      </span>
+      <span
+        className={`flex h-6 w-10 shrink-0 items-center rounded-full p-0.5 transition-colors ${
+          checked ? "bg-brand" : "bg-ink/15"
+        }`}
+      >
+        <span
+          className={`h-5 w-5 rounded-full bg-white transition-transform ${checked ? "translate-x-4" : "translate-x-0"}`}
+        />
+      </span>
+    </button>
+  );
+}
+
+function Row({ label, value }) {
+  return (
+    <div className="flex items-center justify-between">
+      <p className="text-[10.5px] text-ink/50">{label}</p>
+      <p className="text-[10.5px] font-medium text-navy">{value}</p>
+    </div>
+  );
+}
+
+function Detail({ label, value }) {
+  return (
+    <div className="flex items-start justify-between gap-4">
+      <p className="text-[10px] text-ink/45">{label}</p>
+      <p className="max-w-[65%] text-right text-[10.5px] font-medium text-navy">{value}</p>
+    </div>
+  );
+}
