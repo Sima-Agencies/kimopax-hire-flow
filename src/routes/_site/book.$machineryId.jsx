@@ -155,7 +155,7 @@ function BookingPage() {
 
   if (step === 3 && confirmed) {
     return (
-      <div className="px-5 pb-10 pt-16">
+      <div className="px-5 pb-10 pt-16 md:mx-auto md:max-w-3xl">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-grass/10 text-grass">
           <CheckCircle2 className="h-8 w-8" />
         </div>
@@ -203,7 +203,7 @@ function BookingPage() {
   }
 
   return (
-    <div className="pb-40">
+    <div className="pb-40 md:mx-auto md:max-w-3xl md:pb-28">
       <div className="rounded-b-[26px] bg-navy px-5 pb-5 pt-6">
         <TopBar
           light
@@ -416,7 +416,7 @@ function BookingPage() {
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-[84px] z-30 mx-auto w-full max-w-[480px] px-4">
+      <div className="fixed inset-x-0 bottom-[84px] z-30 mx-auto w-full max-w-[480px] px-4 md:bottom-4 md:max-w-3xl md:px-5">
         <div className="flex items-center gap-2 rounded-[22px] bg-navy px-4 py-3 shadow-float">
           <div className="flex-1">
             <p className="text-[8.5px] uppercase tracking-wider text-white/45">Estimated total</p>

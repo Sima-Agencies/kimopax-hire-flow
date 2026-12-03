@@ -54,7 +54,7 @@ function ProfilePage() {
   const activeBookings = bookings.filter((booking) => !["completed", "cancelled"].includes(booking.status));
 
   return (
-    <div className="pb-6">
+    <div className="pb-6 md:mx-auto md:max-w-3xl">
       <div className="rounded-b-[30px] bg-navy px-5 pb-10 pt-8">
         <div className="flex items-center gap-3">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-[16px] font-semibold text-white ring-2 ring-white/15">

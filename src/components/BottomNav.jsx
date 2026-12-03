@@ -14,7 +14,7 @@ export default function BottomNav() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-4 md:hidden">
       <nav className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-black/5 bg-white/95 px-1.5 py-1.5 shadow-float backdrop-blur-xl">
         {ITEMS.map(({ to, label, icon: Icon }) => {
           const active = to === "/" ? pathname === "/" : pathname.startsWith(to);

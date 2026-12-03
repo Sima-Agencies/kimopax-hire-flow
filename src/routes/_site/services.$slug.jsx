@@ -134,14 +134,15 @@ function ServiceDetail() {
   return (
     <div className="pb-8">
       <div className="relative">
-        <Image src={service.image_url} alt={service.name} className="h-[230px] w-full" fittingType="fill" />
+        <Image src={service.image_url} alt={service.name} className="h-[230px] w-full md:h-[340px]" fittingType="fill" />
         <div className="absolute inset-x-0 top-0 p-4">
           <TopBar light title="" onBack={() => navigate({ to: "/services" })} />
         </div>
         <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white to-transparent" />
       </div>
 
-      <div className="relative -mt-6 rounded-t-[28px] bg-white px-5 pt-5">
+      <div className="relative -mt-6 rounded-t-[28px] bg-white px-5 pt-5 md:grid md:grid-cols-2 md:items-start md:gap-8 md:px-8 md:pt-8">
+        <div>
         <h1 className="text-[19px] font-semibold text-navy">{service.name}</h1>
         <p className="mt-1 text-[11px] font-light leading-relaxed text-ink/55">{service.summary}</p>
 
@@ -174,8 +175,9 @@ function ServiceDetail() {
           </div>
         )}
 
+        </div>
         {sent ? (
-          <div className="mt-6 rounded-[22px] bg-grass/10 px-4 py-6 text-center">
+          <div className="mt-6 rounded-[22px] bg-grass/10 px-4 py-6 text-center md:mt-0">
             <ShieldCheck className="mx-auto h-7 w-7 text-grass" />
             <p className="mt-2 text-[13px] font-semibold text-navy">Enquiry received</p>
             <p className="mt-1 text-[10.5px] leading-relaxed text-ink/55">
@@ -190,7 +192,7 @@ function ServiceDetail() {
             </button>
           </div>
         ) : (
-          <form onSubmit={submit} className="mt-6 space-y-2.5">
+          <form onSubmit={submit} className="mt-6 space-y-2.5 md:mt-0 md:rounded-[22px] md:border md:border-border md:bg-sand/50 md:p-6">
             <p className="text-[13px] font-semibold text-navy">Request a quotation</p>
 
             <Field label="Full name" value={form.full_name} onChange={update("full_name")} required />

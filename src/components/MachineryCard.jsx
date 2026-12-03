@@ -8,13 +8,13 @@ export default function MachineryCard({ machine }) {
     <Link
       to="/machinery/$machineryId"
       params={{ machineryId: machine.id }}
-      className="group block w-[168px] shrink-0"
+      className="group block w-[168px] shrink-0 md:w-full md:min-w-0"
     >
       <div className="relative overflow-hidden rounded-[18px] bg-sand">
         <Image
           src={machine.image_url}
           alt={machine.name}
-          className="h-[104px] w-full transition-transform duration-500 group-hover:scale-105"
+          className="h-[104px] w-full transition-transform duration-500 group-hover:scale-105 md:h-[155px]"
           fittingType="fill"
         />
         <span className="absolute left-2 top-2 rounded-full bg-white/92 px-2 py-0.5 text-[8.5px] font-semibold uppercase tracking-wide text-navy">

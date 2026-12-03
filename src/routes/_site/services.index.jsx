@@ -37,7 +37,7 @@ function ServicesPage() {
 
   return (
     <div className="pb-6">
-      <div className="rounded-b-[30px] bg-navy px-5 pb-6 pt-6">
+      <div className="rounded-b-[30px] bg-navy px-5 pb-6 pt-6 md:px-8 md:pb-8">
         <TopBar light title="Kimopax services" subtitle="Specialist project support" onBack={() => navigate({ to: "/" })} />
         <h1 className="mt-4 text-[22px] font-semibold leading-tight text-white">Engineering & environmental solutions</h1>
         <p className="mt-1 text-[11px] font-light text-white/50">
@@ -45,20 +45,20 @@ function ServicesPage() {
         </p>
       </div>
 
-      <div className="px-5 pt-5">
+      <div className="px-5 pt-5 md:px-8 md:pt-6">
         {loading && (
           <div className="flex justify-center py-10 text-ink/40">
             <Loader2 className="h-5 w-5 animate-spin" />
           </div>
         )}
 
-        <div className="space-y-3">
+        <div className="space-y-3 md:grid md:grid-cols-2 md:gap-5 md:space-y-0">
           {services.map((service) => (
             <Link
               key={service.id}
               to="/services/$slug"
               params={{ slug: service.slug }}
-              className="group relative block h-[150px] overflow-hidden rounded-[22px]"
+              className="group relative block h-[150px] overflow-hidden rounded-[22px] md:h-[220px]"
             >
               <Image
                 src={service.image_url}

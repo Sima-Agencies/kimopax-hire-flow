@@ -59,15 +59,15 @@ export default function AssistantPanel() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open the Kimopax project assistant"
-          className={`fixed ${raised ? "bottom-[156px]" : "bottom-[92px]"} right-[calc(50%-224px)] z-40 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-float transition-all active:scale-95 max-[520px]:right-5`}
+          className={`fixed ${raised ? "bottom-[156px]" : "bottom-[92px]"} right-[calc(50%-224px)] z-40 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-float transition-all active:scale-95 max-[520px]:right-5 md:bottom-6 md:right-6`}
         >
           <Sparkles className="h-5 w-5" strokeWidth={2} />
         </button>
       )}
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-navy/40 backdrop-blur-sm">
-          <div className="flex h-[86vh] w-full max-w-[480px] flex-col rounded-t-[28px] bg-white shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-navy/40 backdrop-blur-sm md:justify-end md:p-6">
+          <div className="flex h-[86vh] w-full max-w-[480px] flex-col rounded-t-[28px] bg-white shadow-2xl md:h-[min(720px,85vh)] md:rounded-[28px]">
             <div className="flex items-center justify-between border-b border-black/5 px-5 py-4">
               <div className="flex items-center gap-2">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand/10 text-brand">

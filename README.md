@@ -1,12 +1,28 @@
-# Base44 App — TanStack Start
+# Kimopax Hire
 
-A full-stack Base44 app: [TanStack Start](https://tanstack.com/start) (React 19, plain JavaScript) with file-based routes, server functions and server routes, server-rendered and hosted by Base44.
+Kimopax Hire is a South African machinery-hire marketplace with project workspaces and water, geotechnical, environmental and civil engineering enquiries. It uses TanStack Start, React 19, JavaScript, Tailwind and the Base44 backend.
 
-## What is in the starter
+## Application map
 
-| Route | File |
+| Feature | Source |
 | --- | --- |
-| `/` | `src/routes/index.jsx` — a placeholder home page, replaced by the app's own |
+| Home | `src/routes/_site/index.jsx` |
+| Machinery catalogue and details | `src/routes/_site/machinery*.jsx` |
+| Booking and quote request | `src/routes/_site/book.$machineryId.jsx` |
+| Services and enquiries | `src/routes/_site/services*.jsx` |
+| Personal bookings, projects and profile | `src/routes/_authed/` |
+| Shared mobile and desktop layout | `src/components/AppShell.jsx` |
+| Booking creation and project assistant | `src/lib/server-fns.js` |
+| Rental and delivery estimates | `src/lib/pricing.js`, `src/lib/geo.js` |
+| Stored data definitions and access rules | `base44/entities/` |
+
+## Source portability and AI editing
+
+This is the app's source project, not an independent replacement for Base44's hosted backend. Authentication, stored records, server execution and built-in integrations still need Base44. A source ZIP does not include database records, app users, credentials or version history. A fully self-hosted version would require a separate backend migration.
+
+For ChatGPT or another coding assistant, provide the source project and ask it to read `AGENTS.md` and this document first. Preserve the official Kimopax branding, existing booking logic, access rules and all authentication steps. Mobile uses the floating bottom navigation; tablet and desktop use the wider shared layout and top navigation. Do not edit the generated route tree or remove the Base44, TanStack Start or Cloudflare build plugins.
+
+Receiving edited files in a chat does not update the running app. The changes must be saved into this project or committed through a connected repository and then published from Base44. Do not share private records, tokens or secrets with an assistant.
 
 ## Run locally
 

@@ -2,11 +2,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import ActiveBookingCard from "@/components/home/ActiveBookingCard";
-import FeaturedCard from "@/components/home/FeaturedCard";
+import HomeIntro from "@/components/home/HomeIntro";
 import HomeHeader from "@/components/home/HomeHeader";
 import LocationPicker from "@/components/home/LocationPicker";
-import OverviewCard from "@/components/home/OverviewCard";
-import QuickAccess from "@/components/home/QuickAccess";
+
 import MachineryCard from "@/components/MachineryCard";
 import SectionTitle from "@/components/SectionTitle";
 import { base44 } from "@/api/base44Client";
@@ -83,7 +82,7 @@ function HomePage() {
   const recommended = [...nearby].sort((a, b) => a.distance_km - b.distance_km).slice(0, 8);
 
   return (
-    <div className="px-5 pb-4 pt-6">
+    <div className="px-5 pb-4 pt-6 md:px-8 md:pt-8">
       <HomeHeader
         greeting={greeting}
         name={firstName}
@@ -93,9 +92,7 @@ function HomePage() {
         onOpenNotifications={() => toast("No new notifications")}
       />
 
-      <FeaturedCard onOpen={() => navigate({ to: "/machinery" })} />
-      <OverviewCard items={overview} />
-      <QuickAccess />
+      <HomeIntro onOpen={() => navigate({ to: "/machinery" })} overview={overview} />
 
       {activeBooking && <ActiveBookingCard booking={activeBooking} />}
 
@@ -104,7 +101,7 @@ function HomePage() {
         subtitle={`Available close to ${location.label.split(",")[0]}`}
         to="/machinery"
       />
-      <div className="-mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-2 no-scrollbar">
+      <div className="-mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-2 no-scrollbar md:mx-0 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:px-0 lg:grid-cols-4">
         {recommended.map((machine) => (
           <MachineryCard key={machine.id} machine={machine} />
         ))}

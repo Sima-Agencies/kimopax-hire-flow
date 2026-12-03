@@ -71,7 +71,7 @@ function BookingsPage() {
         {active.length > 0 && (
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink/40">Active</p>
         )}
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
           {active.map((booking) => (
             <BookingRow key={booking.id} booking={booking} />
           ))}
@@ -80,7 +80,7 @@ function BookingsPage() {
         {past.length > 0 && (
           <p className="mb-2 mt-5 text-[11px] font-semibold uppercase tracking-wider text-ink/40">History</p>
         )}
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
           {past.map((booking) => (
             <BookingRow key={booking.id} booking={booking} />
           ))}

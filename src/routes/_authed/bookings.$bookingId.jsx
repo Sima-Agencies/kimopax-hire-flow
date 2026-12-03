@@ -91,7 +91,7 @@ function BookingDetail() {
   const canCancel = ["pending", "confirmed"].includes(booking.status);
 
   return (
-    <div className="pb-8">
+    <div className="pb-8 md:mx-auto md:max-w-4xl">
       <div className="rounded-b-[26px] bg-navy px-5 pb-5 pt-6">
         <TopBar
           light

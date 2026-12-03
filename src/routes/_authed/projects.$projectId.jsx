@@ -64,7 +64,7 @@ function ProjectDetail() {
     .reduce((sum, booking) => sum + (Number(booking.total) || 0), 0);
 
   return (
-    <div className="pb-6">
+    <div className="pb-6 md:mx-auto md:max-w-4xl">
       <div className="rounded-b-[26px] bg-navy px-5 pb-6 pt-6">
         <TopBar light title="Project" subtitle={project.name} onBack={() => navigate({ to: "/projects" })} />
         <h1 className="mt-4 text-[20px] font-semibold text-white">{project.name}</h1>

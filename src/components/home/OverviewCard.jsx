@@ -4,7 +4,7 @@ const ICONS = { truck: Truck, suppliers: MapPinned, clock: Clock };
 
 export default function OverviewCard({ items }) {
   return (
-    <div className="mt-4 rounded-[24px] bg-mist/70 px-5 py-4">
+    <div className="mt-4 rounded-[24px] bg-mist/70 px-5 py-4 md:mt-0 md:flex-1 md:px-6 md:py-5">
       <div className="flex items-center justify-between">
         <p className="text-[12.5px] font-semibold text-navy">Availability overview</p>
         <span className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-wider text-grass">

@@ -7,7 +7,7 @@ export default function FeaturedCard({ onOpen }) {
     <button
       type="button"
       onClick={onOpen}
-      className="relative mt-5 block w-full overflow-hidden rounded-[26px] bg-navy text-left shadow-card transition-transform duration-300 active:scale-[0.99]"
+      className="relative mt-5 block w-full overflow-hidden rounded-[26px] bg-navy text-left shadow-card transition-transform duration-300 active:scale-[0.99] md:mt-0 md:h-full"
     >
       <div className="absolute inset-y-0 right-0 w-[60%]">
         <Image
@@ -18,9 +18,9 @@ export default function FeaturedCard({ onOpen }) {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/70 to-navy/10" />
       </div>
-      <div className="relative px-6 py-6">
+      <div className="relative px-6 py-6 md:px-8 md:py-8">
         <p className="text-[9px] font-medium uppercase tracking-[0.22em] text-brand">Marketplace</p>
-        <h2 className="mt-2 max-w-[190px] text-[21px] font-semibold leading-[1.2] text-white">
+        <h2 className="mt-2 max-w-[190px] text-[21px] font-semibold leading-[1.2] text-white md:max-w-[280px] md:text-[28px]">
           Find Machinery Near You
         </h2>
         <p className="mt-2 max-w-[180px] text-[11.5px] font-light leading-relaxed text-white/60">

@@ -132,9 +132,9 @@ function MachineryDetail() {
   ].filter(Boolean);
 
   return (
-    <div className="pb-4">
-      <div className="relative">
-        <Image src={machine.image_url} alt={machine.name} className="h-[290px] w-full" fittingType="fill" />
+    <div className="pb-4 md:grid md:grid-cols-2 md:items-start md:gap-8 md:px-8 md:pt-8">
+      <div className="relative md:sticky md:top-28 md:overflow-hidden md:rounded-[26px]">
+        <Image src={machine.image_url} alt={machine.name} className="h-[290px] w-full md:h-[420px] lg:h-[500px]" fittingType="fill" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
           <button
             type="button"
@@ -169,11 +169,11 @@ function MachineryDetail() {
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent" />
       </div>
 
-      <div className="relative -mt-5 rounded-t-[28px] bg-white px-5 pb-36 pt-5">
+      <div className="relative -mt-5 rounded-t-[28px] bg-white px-5 pb-36 pt-5 md:mt-0 md:min-w-0 md:px-0 md:pb-24 md:pt-0">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="truncate text-[19px] font-semibold text-navy">{machine.name}</h1>
+              <h1 className="truncate text-[19px] font-semibold text-navy md:whitespace-normal">{machine.name}</h1>
               <StatusPill status={machine.status} />
             </div>
             <p className="mt-0.5 text-[11px] text-ink/50">
@@ -321,7 +321,7 @@ function MachineryDetail() {
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-[84px] z-30 mx-auto w-full max-w-[480px] px-4">
+      <div className="fixed inset-x-0 bottom-[84px] z-30 mx-auto w-full max-w-[480px] px-4 md:bottom-4 md:max-w-3xl md:px-5">
         <div className="flex items-center gap-1.5 rounded-[22px] bg-navy px-3 py-2.5 shadow-float">
           <div className="min-w-0 flex-1">
             <p className="text-[8px] uppercase tracking-wider text-white/45">From</p>

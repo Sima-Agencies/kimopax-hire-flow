@@ -78,7 +78,7 @@ function MachineryPage() {
 
   return (
     <div className="pb-4">
-      <div className="rounded-b-[30px] bg-navy px-5 pb-6 pt-6">
+      <div className="rounded-b-[30px] bg-navy px-5 pb-6 pt-6 md:px-8 md:pb-8">
         <TopBar light title="Marketplace" subtitle="Nationwide machinery hire" onBack={() => navigate({ to: "/" })} />
         <h1 className="mt-4 text-[22px] font-semibold leading-tight text-white">Find the Right Machinery</h1>
         <p className="mt-1 text-[11px] font-light text-white/50">
@@ -119,7 +119,7 @@ function MachineryPage() {
         </div>
       </div>
 
-      <div className="px-5">
+      <div className="px-5 md:px-8">
         {browsing && categories.length > 0 && (
           <CategoryGrid categories={categories} onSelect={setCategory} />
         )}
@@ -197,13 +197,13 @@ function MachineryPage() {
           </div>
         )}
 
-        <div className="mt-3 space-y-2.5">
+        <div className="mt-3 space-y-2.5 md:grid md:grid-cols-2 md:gap-4 md:space-y-0 xl:grid-cols-3">
           {(view === "list" ? results : results).map((machine) => (
             <Link
               key={machine.id}
               to="/machinery/$machineryId"
               params={{ machineryId: machine.id }}
-              className="flex gap-3 rounded-[20px] border border-black/[0.04] bg-white p-2.5 shadow-soft transition-transform active:scale-[0.99]"
+              className="flex min-w-0 gap-3 rounded-[20px] border border-black/[0.04] bg-white p-2.5 shadow-soft transition-transform active:scale-[0.99] md:p-3"
             >
               <Image
                 src={machine.image_url}
@@ -260,8 +260,8 @@ function CategoryGrid({ categories, onSelect }) {
   const primary = categories[0];
   const rest = categories.slice(1, 5);
   return (
-    <div className="mt-5">
-      <div className="flex items-center justify-between">
+    <div className="mt-5 md:grid md:grid-cols-2 md:gap-x-4">
+      <div className="flex items-center justify-between md:col-span-2">
         <p className="text-[13px] font-semibold text-navy">Browse by category</p>
         <span className="text-[10px] text-ink/40">{categories.length} categories</span>
       </div>
@@ -270,7 +270,7 @@ function CategoryGrid({ categories, onSelect }) {
         <button
           type="button"
           onClick={() => onSelect(primary.name)}
-          className="relative mt-3 block h-[150px] w-full overflow-hidden rounded-[22px] text-left"
+          className="relative mt-3 block h-[150px] w-full overflow-hidden rounded-[22px] text-left md:h-[234px]"
         >
           <Image src={primary.image_url} alt={primary.name} className="h-full w-full" fittingType="fill" />
           <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/40 to-transparent" />
@@ -286,7 +286,7 @@ function CategoryGrid({ categories, onSelect }) {
         </button>
       )}
 
-      <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+      <div className="mt-2.5 grid grid-cols-2 gap-2.5 md:mt-3">
         {rest.map((item) => (
           <button
             key={item.id}

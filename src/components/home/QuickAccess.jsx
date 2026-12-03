@@ -10,7 +10,7 @@ const ACTIONS = [
 
 export default function QuickAccess() {
   return (
-    <div className="mt-4 rounded-[24px] border border-black/[0.04] bg-white px-3 py-4 shadow-soft">
+    <div className="mt-4 rounded-[24px] border border-black/[0.04] bg-white px-3 py-4 shadow-soft md:py-5">
       <div className="grid grid-cols-4">
         {ACTIONS.map(({ label, icon: Icon, to }) => (
           <Link key={label} to={to} className="group flex flex-col items-center gap-2">

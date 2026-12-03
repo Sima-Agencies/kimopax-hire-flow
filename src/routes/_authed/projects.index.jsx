@@ -111,7 +111,7 @@ function ProjectsPage() {
           </div>
         )}
 
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 md:grid md:grid-cols-2 md:gap-4 md:space-y-0">
           {projects.map((project) => (
             <Link
               key={project.id}
