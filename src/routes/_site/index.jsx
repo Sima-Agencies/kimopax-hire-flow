@@ -82,7 +82,7 @@ function HomePage() {
   const recommended = [...nearby].sort((a, b) => a.distance_km - b.distance_km).slice(0, 8);
 
   return (
-    <div className="px-5 pb-4 pt-6 md:px-8 md:pt-8">
+    <div className="mx-auto w-full max-w-[1440px] px-5 pb-4 pt-6 md:px-10 md:pt-8 xl:px-14">
       <HomeHeader
         greeting={greeting}
         name={firstName}
