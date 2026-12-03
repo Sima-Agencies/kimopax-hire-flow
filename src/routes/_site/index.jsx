@@ -5,6 +5,7 @@ import ActiveBookingCard from "@/components/home/ActiveBookingCard";
 import HomeIntro from "@/components/home/HomeIntro";
 import HomeHeader from "@/components/home/HomeHeader";
 import LocationPicker from "@/components/home/LocationPicker";
+import SupplierMap from "@/components/home/SupplierMap";
 
 import MachineryCard from "@/components/MachineryCard";
 import SectionTitle from "@/components/SectionTitle";
@@ -26,6 +27,7 @@ function HomePage() {
   const [greeting, setGreeting] = useState("Welcome");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [machines, setMachines] = useState([]);
+  const [supplierDepots, setSupplierDepots] = useState([]);
   const [activeBooking, setActiveBooking] = useState(null);
 
   useEffect(() => {
@@ -45,6 +47,16 @@ function HomePage() {
       active = false;
     };
   }, [location]);
+
+  useEffect(() => {
+    let active = true;
+    base44.entities.Supplier.list({ limit: 200 }).then((page) => {
+      if (active) setSupplierDepots(page?.items || []);
+    }).catch(() => {
+      if (active) setSupplierDepots([]);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (isLoadingAuth || !isAuthenticated) return;
@@ -93,6 +105,7 @@ function HomePage() {
       />
 
       <HomeIntro onOpen={() => navigate({ to: "/machinery" })} overview={overview} />
+      <SupplierMap location={location} suppliers={supplierDepots} machinery={machines} />
 
       {activeBooking && <ActiveBookingCard booking={activeBooking} />}
 
