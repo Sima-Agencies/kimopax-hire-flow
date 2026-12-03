@@ -17,7 +17,7 @@ export default function DesktopNav() {
   return (
     <header className="sticky top-0 z-40 hidden items-center justify-between gap-4 border-b border-border bg-background/95 px-6 py-4 backdrop-blur-xl md:flex lg:px-8">
       <Link to="/" aria-label="Kimopax home" className="shrink-0">
-        <Image src="https://media.base44.com/images/public/6b110d008c30eec8d7e3bf06/43a6e1ce0cf74a8c7fef5a5559ebc69b_logo.png" alt="Kimopax" fittingType="fit" className="h-10 w-28 lg:w-36" />
+        <Image src="https://media.base44.com/images/public/6b110d008c30eec8d7e3bf06/410f361940c3c568d99a13b4f8df1a7c_kimopax_logo.png" alt="Kimopax" fittingType="fit" className="h-10 w-28 lg:w-36" />
       </Link>
       <nav aria-label="Main navigation" className="flex items-center gap-1">
         {ITEMS.map(({ to, label, icon: Icon }) => {
