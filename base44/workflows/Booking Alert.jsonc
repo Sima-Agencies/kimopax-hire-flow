@@ -1,0 +1,53 @@
+{
+  "name": "New Booking Alert",
+  "description": "Emails the Kimopax team as soon as a new machinery booking request is submitted",
+  "trigger": {
+    "config": {
+      "trigger_type": "entity",
+      "entity_name": "Booking",
+      "events": [
+        "create"
+      ]
+    },
+    "condition": "${ .trigger.data.status == \"pending\" }"
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "new_booking_alert",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_booking_alert": {
+          "call": "send_email",
+          "with": {
+            "template_name": "BookingAlert",
+            "to": "admin@simaagencies.co.za",
+            "description": "Alerts the Kimopax team to a new booking request with the machine, customer and estimate",
+            "category": "transactional",
+            "variables": {
+              "booking_reference": "${ .trigger.data.reference }",
+              "machinery_name": "${ .trigger.data.machinery_name }",
+              "supplier_name": "${ .trigger.data.supplier_name }",
+              "customer_name": "${ .trigger.data.user_name }",
+              "customer_email": "${ .trigger.data.user_email }",
+              "customer_phone": "${ .trigger.data.contact_phone }",
+              "start_date": "${ .trigger.data.start_date }",
+              "hours": "${ .trigger.data.hours }",
+              "delivery_address": "${ .trigger.data.delivery_address }",
+              "estimated_total": "R ${ .trigger.data.total }",
+              "booking_url": "https://kimopax-hire-flow.base44.app/bookings/${ .trigger.entity_id }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Email the booking alert",
+            "description": "Sends the request details to the Kimopax admin"
+          }
+        }
+      }
+    ]
+  }
+}

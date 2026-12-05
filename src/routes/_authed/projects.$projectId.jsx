@@ -2,15 +2,19 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, MapPin, Plus } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { Image } from "@/components/ui/image";
 import StatusPill from "@/components/StatusPill";
 import TopBar from "@/components/TopBar";
-import { formatDate, formatZAR } from "@/lib/format";
+import EquipmentList from "@/components/project/EquipmentList";
+import ProjectExpenditure from "@/components/project/ProjectExpenditure";
+import ProjectStats from "@/components/project/ProjectStats";
+import { formatZAR } from "@/lib/format";
 
 export const Route = createFileRoute("/_authed/projects/$projectId")({
-  head: () => ({ meta: [{ title: "Project | Kimopax" }] }),
+  head: () => ({ meta: [{ title: "Project dashboard | Kimopax" }] }),
   component: ProjectDetail,
 });
+
+const CLOSED = ["completed", "cancelled"];
 
 function ProjectDetail() {
   const { projectId } = Route.useParams();
@@ -58,80 +62,77 @@ function ProjectDetail() {
     );
   }
 
-  const spend = bookings.reduce((sum, booking) => sum + (Number(booking.total) || 0), 0);
-  const upcoming = bookings
-    .filter((booking) => !["completed", "cancelled"].includes(booking.status))
-    .reduce((sum, booking) => sum + (Number(booking.total) || 0), 0);
+  const live = bookings.filter((booking) => booking.status !== "cancelled");
+  const active = live.filter((booking) => !CLOSED.includes(booking.status));
+  const finished = live.filter((booking) => booking.status === "completed");
+  const estimatedTotal = live.reduce((sum, booking) => sum + (Number(booking.total) || 0), 0);
+  const onHireNow = active.reduce((sum, booking) => sum + (Number(booking.total) || 0), 0);
 
   return (
-    <div className="pb-6 md:mx-auto md:max-w-4xl">
-      <div className="rounded-b-[26px] bg-navy px-5 pb-6 pt-6">
-        <TopBar light title="Project" subtitle={project.name} onBack={() => navigate({ to: "/projects" })} />
-        <h1 className="mt-4 text-[20px] font-semibold text-white">{project.name}</h1>
-        <p className="mt-1 flex items-center gap-1 text-[10.5px] text-white/50">
-          <MapPin className="h-3 w-3" /> {project.address || project.province}
-        </p>
-        <div className="mt-4 flex gap-2">
-          <div className="flex-1 rounded-2xl bg-white/10 px-3 py-2.5">
-            <p className="text-[8.5px] uppercase tracking-wider text-white/40">Spend to date</p>
-            <p className="text-[14px] font-semibold text-white">{formatZAR(spend)}</p>
+    <div className="pb-10 md:mx-auto md:max-w-6xl">
+      <div className="rounded-b-[26px] bg-navy px-5 pb-6 pt-6 md:px-8">
+        <TopBar light title="Project dashboard" subtitle={project.name} onBack={() => navigate({ to: "/projects" })} />
+        <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-[20px] font-semibold text-white md:text-[26px]">{project.name}</h1>
+            <p className="mt-1 flex items-center gap-1 text-[10.5px] text-white/50">
+              <MapPin className="h-3 w-3" /> {project.address || project.province}
+            </p>
           </div>
-          <div className="flex-1 rounded-2xl bg-white/10 px-3 py-2.5">
-            <p className="text-[8.5px] uppercase tracking-wider text-white/40">Committed</p>
-            <p className="text-[14px] font-semibold text-white">{formatZAR(upcoming)}</p>
-          </div>
+          <StatusPill status={project.status} />
         </div>
       </div>
 
-      <div className="px-5 pt-4">
-        {project.description && (
-          <p className="rounded-2xl bg-sand px-4 py-3 text-[10.5px] leading-relaxed text-ink/55">
-            {project.description}
-          </p>
-        )}
+      <div className="px-5 pt-4 md:px-8">
+        <ProjectStats
+          project={project}
+          activeCount={active.length}
+          estimatedTotal={estimatedTotal}
+          bookingCount={live.length}
+        />
 
-        <div className="mt-4 flex items-center justify-between">
-          <p className="text-[12.5px] font-semibold text-navy">Machinery on this project</p>
-          <Link
-            to="/machinery"
-            className="flex items-center gap-1 rounded-full bg-mist px-2.5 py-1 text-[9.5px] font-medium text-navy"
-          >
-            <Plus className="h-3 w-3" /> Add
-          </Link>
-        </div>
+        <div className="mt-4 grid gap-4 md:grid-cols-[1.5fr_1fr] md:items-start">
+          <div>
+            {project.description && (
+              <p className="rounded-2xl bg-sand px-4 py-3 text-[10.5px] leading-relaxed text-ink/55">
+                {project.description}
+              </p>
+            )}
 
-        {bookings.length === 0 ? (
-          <p className="mt-2 rounded-2xl bg-sand px-4 py-5 text-center text-[10.5px] text-ink/45">
-            No machinery booked for this project yet. Choose a machine and link it to this project at checkout.
-          </p>
-        ) : (
-          <div className="mt-2 space-y-2">
-            {bookings.map((booking) => (
-              <Link
-                key={booking.id}
-                to="/bookings/$bookingId"
-                params={{ bookingId: booking.id }}
-                className="flex items-center gap-3 rounded-[18px] border border-black/5 p-2.5"
-              >
-                <Image
-                  src={booking.machinery_image}
-                  alt={booking.machinery_name}
-                  className="h-[54px] w-[64px] rounded-xl"
-                  fittingType="fill"
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="truncate text-[11.5px] font-semibold text-navy">{booking.machinery_name}</p>
-                    <StatusPill status={booking.status} />
-                  </div>
-                  <p className="truncate text-[9.5px] text-ink/45">
-                    {formatDate(booking.start_date)} · {booking.hours}h · {formatZAR(booking.total)}
-                  </p>
-                </div>
-              </Link>
-            ))}
+            <EquipmentList
+              title="Active equipment"
+              bookings={active}
+              emptyText="No machinery active on this project right now. Choose a machine and link it to this project at checkout."
+              action={
+                <Link
+                  to="/machinery"
+                  className="flex items-center gap-1 rounded-full bg-mist px-2.5 py-1 text-[9.5px] font-medium text-navy"
+                >
+                  <Plus className="h-3 w-3" /> Add
+                </Link>
+              }
+            />
+
+            {finished.length > 0 && (
+              <EquipmentList
+                title="Completed hire"
+                bookings={finished}
+                emptyText="No completed hire on this project yet."
+              />
+            )}
           </div>
-        )}
+
+          <div>
+            <ProjectExpenditure bookings={live} />
+            <div className="mt-3 rounded-[22px] bg-mist/60 px-4 py-3">
+              <p className="text-[9px] uppercase tracking-wider text-ink/40">Committed on active hire</p>
+              <p className="mt-1 text-[15px] font-semibold text-navy">{formatZAR(onHireNow)}</p>
+              <p className="text-[9.5px] text-ink/45">
+                {active.length} active booking{active.length === 1 ? "" : "s"} still running or awaiting supplier
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,0 +1,90 @@
+<mjml>
+  <mj-head>
+    <mj-title>New booking request {{booking_reference}}</mj-title>
+    <mj-preview>{{machinery_name}} requested for {{start_date}} by {{customer_name}}</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Poppins, Arial, Helvetica, sans-serif" />
+      <mj-section background-color="#ffffff" padding="0 36px" />
+      <mj-text color="#071d30" font-size="15px" line-height="1.6" padding="0" />
+      <mj-button background-color="#249bc5" color="#000000" border-radius="0px" font-weight="700" font-size="14px" inner-padding="14px 28px" align="left" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f5f6f8">
+    <mj-section background-color="#249bc5" padding="22px 36px">
+      <mj-column>
+        <mj-image src="https://media.base44.com/images/public/6b110d008c30eec8d7e3bf06/43a6e1ce0cf74a8c7fef5a5559ebc69b_logo.png" alt="Kimopax Hire" width="132px" align="left" padding="0" />
+        <mj-text color="#000000" font-size="12px" font-weight="700" letter-spacing="1px" padding="10px 0 0">KIMOPAX HIRE</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="36px 36px 8px">
+      <mj-column>
+        <mj-text color="#249bc5" font-size="11px" font-weight="700" letter-spacing="1.5px" padding="0 0 10px">NEW BOOKING REQUEST</mj-text>
+        <mj-text font-size="30px" font-weight="700" line-height="1.15" padding="0 0 12px">{{machinery_name}}</mj-text>
+        <mj-text color="#071d30" font-size="15px" padding="0">{{customer_name}} has requested this machine for {{start_date}}. Review the request and confirm availability with the supplier.</mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="24px 36px 8px">
+      <mj-column background-color="#f5f6f8" padding="24px 24px">
+        <mj-text color="#071d30" font-size="11px" font-weight="700" letter-spacing="1px" padding="0 0 14px">REQUEST DETAILS</mj-text>
+        <mj-table cellpadding="0" cellspacing="0" width="100%">
+          <tr>
+            <td style="padding:6px 0;font-size:12px;color:#071d30;opacity:0.6;">Reference</td>
+            <td style="padding:6px 0;font-size:13px;color:#071d30;font-weight:600;text-align:right;">{{booking_reference}}</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;font-size:12px;color:#071d30;opacity:0.6;">Supplier</td>
+            <td style="padding:6px 0;font-size:13px;color:#071d30;font-weight:600;text-align:right;">{{supplier_name}}</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;font-size:12px;color:#071d30;opacity:0.6;">Customer</td>
+            <td style="padding:6px 0;font-size:13px;color:#071d30;font-weight:600;text-align:right;">{{customer_name}}</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;font-size:12px;color:#071d30;opacity:0.6;">Contact</td>
+            <td style="padding:6px 0;font-size:13px;color:#071d30;font-weight:600;text-align:right;">{{customer_phone}}</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;font-size:12px;color:#071d30;opacity:0.6;">Email</td>
+            <td style="padding:6px 0;font-size:13px;color:#071d30;font-weight:600;text-align:right;">{{customer_email}}</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;font-size:12px;color:#071d30;opacity:0.6;">Date</td>
+            <td style="padding:6px 0;font-size:13px;color:#071d30;font-weight:600;text-align:right;">{{start_date}}</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;font-size:12px;color:#071d30;opacity:0.6;">Hours</td>
+            <td style="padding:6px 0;font-size:13px;color:#071d30;font-weight:600;text-align:right;">{{hours}}</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 0;font-size:12px;color:#071d30;opacity:0.6;">Delivery site</td>
+            <td style="padding:6px 0;font-size:13px;color:#071d30;font-weight:600;text-align:right;">{{delivery_address}}</td>
+          </tr>
+          <tr>
+            <td style="padding:14px 0 0;font-size:12px;color:#071d30;opacity:0.6;border-top:1px solid #e5e7eb;">Estimated total</td>
+            <td style="padding:14px 0 0;font-size:17px;color:#249bc5;font-weight:700;text-align:right;border-top:1px solid #e5e7eb;">{{estimated_total}}</td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+
+    <mj-section padding="24px 36px 36px">
+      <mj-column>
+        <mj-button href="{{booking_url}}" align="left">Review this booking</mj-button>
+        <mj-text color="#071d30" font-size="12px" padding="16px 0 0" line-height="1.6">
+          The machine is not reserved until the supplier confirms. If you cannot meet the date, cancel the request so the customer can pick another machine.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+
+    <mj-section background-color="#071d30" padding="22px 36px">
+      <mj-column>
+        <mj-text color="#ffffff" font-size="12px" font-weight="600" padding="0">Kimopax Hire</mj-text>
+        <mj-text color="#ffffff" font-size="11px" padding="4px 0 0" line-height="1.6">
+          Machinery hire and engineering services across South Africa.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

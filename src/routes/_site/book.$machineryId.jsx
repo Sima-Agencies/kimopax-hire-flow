@@ -10,7 +10,8 @@ import { useAuth } from "@/lib/AuthContext";
 import { formatZAR } from "@/lib/format";
 import { roadDistanceKm, travelMinutes } from "@/lib/geo";
 import { buildQuote } from "@/lib/pricing";
-import { createBooking } from "@/lib/server-fns";
+import { createBooking, getMachineAvailability } from "@/lib/server-fns";
+import AvailabilityCalendar from "@/components/booking/AvailabilityCalendar";
 import { useSiteLocation } from "@/hooks/useSiteLocation";
 
 export const Route = createFileRoute("/_site/book/$machineryId")({
@@ -28,6 +29,7 @@ function BookingPage() {
   const { isAuthenticated, user, navigateToLogin } = useAuth();
   const { location } = useSiteLocation();
   const submitBooking = useServerFn(createBooking);
+  const fetchAvailability = useServerFn(getMachineAvailability);
 
   const [machine, setMachine] = useState(null);
   const [projects, setProjects] = useState([]);
@@ -36,6 +38,8 @@ function BookingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [confirmed, setConfirmed] = useState(null);
   const [error, setError] = useState("");
+  const [busyDates, setBusyDates] = useState([]);
+  const [availabilityLoading, setAvailabilityLoading] = useState(true);
 
   const [date, setDate] = useState("");
   const [time, setTime] = useState("07:00");
@@ -77,6 +81,23 @@ function BookingPage() {
   }, [machineryId, isAuthenticated]);
 
   useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const result = await fetchAvailability({ data: { machineryId } });
+        if (active) setBusyDates(result?.busyDates || []);
+      } catch {
+        if (active) setBusyDates([]);
+      } finally {
+        if (active) setAvailabilityLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [machineryId, fetchAvailability]);
+
+  useEffect(() => {
     if (user?.full_name) setContactName((value) => value || user.full_name);
     if (user?.email) setContactPhone((value) => value);
   }, [user]);
@@ -93,7 +114,7 @@ function BookingPage() {
 
   const canContinue =
     step === 0
-      ? Boolean(date) && hours > 0
+      ? Boolean(date) && hours > 0 && !busyDates.includes(date)
       : step === 1
         ? address.trim().length > 3 && contactName.trim().length > 1 && contactPhone.trim().length > 5
         : true;
@@ -236,25 +257,39 @@ function BookingPage() {
               </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-2.5">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Start date</p>
-                <input
-                  type="date"
-                  value={date}
-                  onChange={(event) => setDate(event.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-black/10 px-3 text-[12px] text-navy"
-                />
+            <div className="mt-5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Pick a rental date</p>
+                <p className="text-[9.5px] text-ink/40">Booked days are unavailable</p>
               </div>
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Start time</p>
-                <input
-                  type="time"
-                  value={time}
-                  onChange={(event) => setTime(event.target.value)}
-                  className="mt-1.5 h-11 w-full rounded-xl border border-black/10 px-3 text-[12px] text-navy"
-                />
+              <AvailabilityCalendar
+                value={date}
+                onChange={setDate}
+                busyDates={busyDates}
+                loading={availabilityLoading}
+              />
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Start time</p>
+                  <input
+                    type="time"
+                    value={time}
+                    onChange={(event) => setTime(event.target.value)}
+                    className="mt-1.5 h-11 w-full rounded-xl border border-black/10 px-3 text-[12px] text-navy"
+                  />
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Selected date</p>
+                  <p className="mt-1.5 flex h-11 items-center rounded-xl bg-sand px-3 text-[12px] font-medium text-navy">
+                    {date || "Choose a day"}
+                  </p>
+                </div>
               </div>
+              {busyDates.includes(date) && (
+                <p className="mt-2 rounded-xl bg-brick/10 px-3 py-2 text-[10px] text-brick">
+                  This machine is already booked on that date. Pick another day or another machine.
+                </p>
+              )}
             </div>
 
             <div className="mt-4">

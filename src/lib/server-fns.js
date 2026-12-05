@@ -162,3 +162,19 @@ Customer message: ${data.message}`,
       recommendations,
     };
   });
+
+// Public availability for one machine: only the dates already taken, never who booked them.
+export const getMachineAvailability = createServerFn({ method: "GET" })
+  .validator(z.object({ machineryId: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    const admin = context.getBase44().asServiceRole;
+    const bookings = await admin.entities.Booking.filter({ machinery_id: data.machineryId });
+    const busyDates = [
+      ...new Set(
+        (bookings || [])
+          .filter((booking) => booking.status !== "cancelled" && booking.start_date)
+          .map((booking) => booking.start_date)
+      ),
+    ];
+    return { busyDates };
+  });
