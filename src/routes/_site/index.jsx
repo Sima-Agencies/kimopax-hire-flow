@@ -1,11 +1,10 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, useNavigate, ClientOnly } from "@tanstack/react-router";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
 import ActiveBookingCard from "@/components/home/ActiveBookingCard";
 import HomeIntro from "@/components/home/HomeIntro";
 import HomeHeader from "@/components/home/HomeHeader";
 import LocationPicker from "@/components/home/LocationPicker";
-import SupplierMap from "@/components/home/SupplierMap";
 
 import MachineryCard from "@/components/MachineryCard";
 import SectionTitle from "@/components/SectionTitle";
@@ -17,6 +16,8 @@ import { withDistance } from "@/lib/geo";
 export const Route = createFileRoute("/_site/")({
   component: HomePage,
 });
+
+const SupplierMap = lazy(() => import("@/components/home/SupplierMap"));
 
 const ACTIVE_STATUSES = ["pending", "confirmed", "preparing", "dispatched", "en_route", "on_site", "in_progress", "collection"];
 
@@ -105,7 +106,11 @@ function HomePage() {
       />
 
       <HomeIntro onOpen={() => navigate({ to: "/machinery" })} overview={overview} />
-      <SupplierMap location={location} suppliers={supplierDepots} machinery={machines} />
+      <ClientOnly fallback={<div className="mt-4 h-[240px] rounded-[24px] bg-sand" />}>
+        <Suspense fallback={<div className="mt-4 h-[240px] rounded-[24px] bg-sand" />}>
+          <SupplierMap location={location} suppliers={supplierDepots} machinery={machines} />
+        </Suspense>
+      </ClientOnly>
 
       {activeBooking && <ActiveBookingCard booking={activeBooking} />}
 
