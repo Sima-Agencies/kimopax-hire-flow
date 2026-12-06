@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { CalendarDays, FolderOpen, Home, Truck, User, Wrench } from "lucide-react";
+import { CalendarDays, Home, Truck, Wrench } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { cn } from "@/lib/utils";
 
@@ -7,9 +7,7 @@ const ITEMS = [
   { to: "/", label: "Home", icon: Home },
   { to: "/machinery", label: "Machinery", icon: Truck },
   { to: "/bookings", label: "Bookings", icon: CalendarDays },
-  { to: "/projects", label: "Projects", icon: FolderOpen },
   { to: "/services", label: "Services", icon: Wrench },
-  { to: "/profile", label: "Profile", icon: User },
 ];
 
 export default function DesktopNav() {
