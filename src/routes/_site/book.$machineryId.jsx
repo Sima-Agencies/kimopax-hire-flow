@@ -224,7 +224,7 @@ function BookingPage() {
   }
 
   return (
-    <div className="pb-40 md:mx-auto md:max-w-3xl md:pb-28">
+    <div className="pb-40 md:mx-auto md:w-full md:max-w-[1440px] md:pb-28">
       <div className="rounded-b-[26px] bg-navy px-5 pb-5 pt-6">
         <TopBar
           light
