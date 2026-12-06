@@ -313,7 +313,7 @@ function BookingPage() {
               <input
                 type="range"
                 min={Math.max(1, machine.min_hours || 1)}
-                max={80}
+                max={24}
                 step={1}
                 value={hours}
                 onChange={(event) => setHours(Number(event.target.value))}
@@ -515,6 +515,10 @@ function BookingPage() {
       />
     </div>
   );
+}
+
+function toLocalIsoDate(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 function ToggleRow({ label, description, checked, onChange, disabled }) {
