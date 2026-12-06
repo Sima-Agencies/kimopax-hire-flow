@@ -12,6 +12,7 @@ import { roadDistanceKm, travelMinutes } from "@/lib/geo";
 import { buildQuote } from "@/lib/pricing";
 import { createBooking, getMachineAvailability } from "@/lib/server-fns";
 import AvailabilityCalendar from "@/components/booking/AvailabilityCalendar";
+import LocationPicker from "@/components/home/LocationPicker";
 import { useSiteLocation } from "@/hooks/useSiteLocation";
 
 export const Route = createFileRoute("/_site/book/$machineryId")({
@@ -27,7 +28,7 @@ function BookingPage() {
   const { mode } = Route.useSearch();
   const navigate = useNavigate();
   const { isAuthenticated, user, navigateToLogin } = useAuth();
-  const { location } = useSiteLocation();
+  const { location, setLocation } = useSiteLocation();
   const submitBooking = useServerFn(createBooking);
   const fetchAvailability = useServerFn(getMachineAvailability);
 
@@ -40,6 +41,7 @@ function BookingPage() {
   const [error, setError] = useState("");
   const [busyDates, setBusyDates] = useState([]);
   const [availabilityLoading, setAvailabilityLoading] = useState(true);
+  const [locationPickerOpen, setLocationPickerOpen] = useState(false);
 
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -239,7 +241,7 @@ function BookingPage() {
 
   return (
     <div className="pb-40 md:mx-auto md:w-full md:max-w-[1440px] md:pb-28">
-      <div className="rounded-b-[26px] bg-navy px-5 pb-5 pt-6">
+      <div className="rounded-b-[26px] bg-navy px-5 pb-5 pt-6 md:mx-8 md:mt-6 md:rounded-[26px] md:px-8">
         <TopBar
           light
           title={mode === "quote" ? "Request a quotation" : "Book machinery"}
@@ -256,7 +258,7 @@ function BookingPage() {
         </div>
       </div>
 
-      <div className="px-5 pt-5">
+      <div className="px-5 pt-5 md:px-8">
         {step === 0 && (
           <>
             <div className="flex gap-3 rounded-[20px] border border-black/5 p-2.5">
@@ -373,9 +375,14 @@ function BookingPage() {
         {step === 1 && (
           <>
             <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Delivery location</p>
-            <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-brand">
-              <MapPin className="h-3 w-3" /> {location.label}
-            </p>
+            <button
+              type="button"
+              onClick={() => setLocationPickerOpen(true)}
+              className="mt-1.5 flex items-center gap-2 rounded-xl bg-mist/60 px-3 py-2 text-left text-[11px] font-medium text-brand hover:bg-mist"
+            >
+              <MapPin className="h-3.5 w-3.5" /> {location.label}
+              <span className="ml-auto text-[10px] underline">Change</span>
+            </button>
             <input
               value={address}
               onChange={(event) => setAddress(event.target.value)}
@@ -470,7 +477,7 @@ function BookingPage() {
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-[84px] z-30 mx-auto w-full max-w-[480px] px-4 md:bottom-4 md:max-w-3xl md:px-5">
+      <div className="fixed inset-x-0 bottom-[84px] z-30 mx-auto w-full px-4 md:bottom-4 md:max-w-[1440px] md:px-8">
         <div className="flex items-center gap-2 rounded-[22px] bg-navy px-4 py-3 shadow-float">
           <div className="flex-1">
             <p className="text-[8.5px] uppercase tracking-wider text-white/45">Estimated total</p>
@@ -496,6 +503,12 @@ function BookingPage() {
           </button>
         </div>
       </div>
+      <LocationPicker
+        open={locationPickerOpen}
+        onOpenChange={setLocationPickerOpen}
+        current={location}
+        onSelect={setLocation}
+      />
     </div>
   );
 }
