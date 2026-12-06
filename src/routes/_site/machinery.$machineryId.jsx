@@ -321,7 +321,7 @@ function MachineryDetail() {
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-[84px] z-30 mx-auto w-full max-w-[480px] px-4 md:bottom-4 md:max-w-3xl md:px-5">
+      <div className="fixed inset-x-0 bottom-[84px] z-30 mx-auto w-full px-4 md:bottom-4 md:max-w-[1440px] md:px-8">
         <div className="flex items-center gap-1.5 rounded-[22px] bg-navy px-3 py-2.5 shadow-float">
           <div className="min-w-0 flex-1">
             <p className="text-[8px] uppercase tracking-wider text-white/45">From</p>
