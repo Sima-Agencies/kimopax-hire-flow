@@ -6,8 +6,8 @@ import { roadDistanceKm } from "@/lib/geo";
 
 const bookingInput = z.object({
   machineryId: z.string().min(1),
-  startDate: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
-  endDate: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   startTime: z.string().max(10).optional(),
   hoursPerDay: z.number().min(1).max(24),
   withOperator: z.boolean().optional(),
