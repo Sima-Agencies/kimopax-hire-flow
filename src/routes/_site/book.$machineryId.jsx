@@ -144,9 +144,10 @@ function BookingPage() {
       const result = await submitBooking({
         data: {
           machineryId: machine.id,
-          startDate: date,
+          startDate,
+          endDate,
           startTime: time,
-          hours: Number(hours),
+          hoursPerDay: Number(hours),
           withOperator,
           includeCollection,
           deliveryAddress: address,
@@ -208,7 +209,7 @@ function BookingPage() {
               <p className="truncate text-[12.5px] font-semibold text-navy">{confirmed.machinery_name}</p>
               <p className="truncate text-[10px] text-ink/45">{confirmed.supplier_name}</p>
               <p className="text-[10px] text-ink/45">
-                {confirmed.start_date} · {confirmed.hours} hours
+                {confirmed.start_date} – {confirmed.end_date || confirmed.start_date} · {confirmed.days || 1} day(s)
               </p>
             </div>
           </div>
@@ -272,12 +273,16 @@ function BookingPage() {
 
             <div className="mt-5">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Pick a rental date</p>
-                <p className="text-[9.5px] text-ink/40">Booked days are unavailable</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Choose your rental dates</p>
+                <p className="text-[9.5px] text-ink/40">Select a start date, then an end date</p>
               </div>
               <AvailabilityCalendar
-                value={date}
-                onChange={setDate}
+                startDate={startDate}
+                endDate={endDate}
+                onChange={(start, end) => {
+                  setStartDate(start);
+                  setEndDate(end);
+                }}
                 busyDates={busyDates}
                 loading={availabilityLoading}
               />
@@ -292,23 +297,23 @@ function BookingPage() {
                   />
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Selected date</p>
-                  <p className="mt-1.5 flex h-11 items-center rounded-xl bg-sand px-3 text-[12px] font-medium text-navy">
-                    {date || "Choose a day"}
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Rental period</p>
+                  <p className="mt-1.5 flex h-11 items-center rounded-xl bg-sand px-3 text-[11px] font-medium text-navy">
+                    {startDate && endDate ? `${startDate} – ${endDate}` : "Choose start and end dates"}
                   </p>
                 </div>
               </div>
-              {busyDates.includes(date) && (
+              {rangeHasUnavailableDate && (
                 <p className="mt-2 rounded-xl bg-brick/10 px-3 py-2 text-[10px] text-brick">
-                  This machine is already booked on that date. Pick another day or another machine.
+                  Part of that date range is already booked. Choose a different range or machine.
                 </p>
               )}
             </div>
 
             <div className="mt-4">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Rental hours</p>
-                <p className="text-[12px] font-semibold text-navy">{hours} hours</p>
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Working hours per day</p>
+                <p className="text-[12px] font-semibold text-navy">{hours} hours/day</p>
               </div>
               <input
                 type="range"
@@ -320,7 +325,7 @@ function BookingPage() {
                 className="mt-2 w-full accent-[#249BC5]"
               />
               <div className="mt-1 flex gap-1.5">
-                {[4, 8, 24, 40].map((preset) => (
+                {[4, 8, 10, 12].map((preset) => (
                   <button
                     key={preset}
                     type="button"
@@ -329,11 +334,11 @@ function BookingPage() {
                       hours === preset ? "bg-navy text-white" : "bg-sand text-ink/55"
                     }`}
                   >
-                    {preset}h
+                    {preset}h/day
                   </button>
                 ))}
               </div>
-              <p className="mt-1.5 text-[9.5px] text-ink/40">Minimum hire is {machine.min_hours} hours.</p>
+              <p className="mt-1.5 text-[9.5px] text-ink/40">Estimated hire: {durationDays || 0} day(s) · {hours * durationDays} total hours. Minimum hire is {machine.min_hours} hours per booking.</p>
             </div>
 
             <ToggleRow
@@ -432,7 +437,7 @@ function BookingPage() {
             <div className="rounded-[22px] border border-black/5 p-4">
               <p className="text-[12px] font-semibold text-navy">Estimated quotation</p>
               <div className="mt-3 space-y-1.5">
-                <Row label={`Rental · ${quote.billableHours} hours`} value={formatZAR(quote.rental)} />
+                <Row label={`Rental · ${durationDays} day(s) · ${hours} h/day`} value={formatZAR(quote.rental)} />
                 <Row label="Delivery" value={formatZAR(quote.delivery)} />
                 {includeCollection && <Row label="Collection" value={formatZAR(quote.collection)} />}
                 {quote.operator > 0 && <Row label="Operator" value={formatZAR(quote.operator)} />}
@@ -448,15 +453,16 @@ function BookingPage() {
             <div className="mt-3 space-y-2 rounded-[22px] bg-sand px-4 py-3.5">
               <Detail label="Machine" value={machine.name} />
               <Detail label="Supplier" value={machine.supplier_name} />
-              <Detail label="Date" value={`${date} at ${time}`} />
+              <Detail label="Dates" value={`${startDate} – ${endDate}`} />
+              <Detail label="Start time" value={time} />
+              <Detail label="Rental period" value={`${durationDays} day(s) at ${hours} hours/day`} />
               <Detail label="Site" value={address} />
               <Detail label="Contact" value={`${contactName} · ${contactPhone}`} />
               <Detail label="Distance" value={`${distanceKm} km`} />
             </div>
 
-            <p className="mt-3 text-[9.5px] leading-relaxed text-ink/45">
-              This is an estimate. The supplier confirms availability, final rates and transport before the machine is
-              reserved. Cancellation within 24 hours of dispatch may carry a transport charge.
+            <p className="mt-3 rounded-2xl bg-mist/60 px-4 py-3 text-[10px] leading-relaxed text-ink/55">
+              This is an estimated booking request. The supplier confirms availability and final transport charges. Payment will be added after the Kimopax merchant gateway is connected; no payment is collected in this step.
             </p>
 
             {error && <p className="mt-3 rounded-xl bg-brick/10 px-3 py-2 text-[10.5px] text-brick">{error}</p>}
