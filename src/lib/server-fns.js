@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireUser } from "@/lib/auth-middleware";
 import { buildQuote } from "@/lib/pricing";
 import { roadDistanceKm } from "@/lib/geo";
 
@@ -16,6 +15,7 @@ const bookingInput = z.object({
   deliveryLat: z.number().min(-90).max(90),
   deliveryLng: z.number().min(-180).max(180),
   contactName: z.string().min(2).max(80),
+  contactEmail: z.string().email().max(254),
   contactPhone: z.string().min(5).max(30),
   siteNotes: z.string().max(600).optional(),
   projectId: z.string().max(80).optional(),
@@ -25,7 +25,6 @@ const bookingInput = z.object({
 // Reserves a machine for a date range, recomputes the price from the stored listing
 // and refuses any overlapping live booking.
 export const createBooking = createServerFn({ method: "POST" })
-  .middleware([requireUser])
   .validator(bookingInput)
   .handler(async ({ data, context }) => {
     const base44 = context.getBase44();
@@ -72,15 +71,15 @@ export const createBooking = createServerFn({ method: "POST" })
 
     const reference = `KX-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
 
-    const booking = await base44.entities.Booking.create({
+    const booking = await admin.entities.Booking.create({
       reference,
       machinery_id: machine.id,
       machinery_name: machine.name,
       machinery_image: machine.image_url,
       supplier_id: machine.supplier_id,
       supplier_name: machine.supplier_name,
-      user_email: context.user.email,
-      user_name: context.user.full_name || context.user.email,
+      user_email: data.contactEmail,
+      user_name: data.contactName,
       project_id: data.projectId || "",
       project_name: data.projectName || "",
       delivery_address: data.deliveryAddress,
