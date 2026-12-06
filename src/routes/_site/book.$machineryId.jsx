@@ -27,7 +27,7 @@ function BookingPage() {
   const { machineryId } = Route.useParams();
   const { mode } = Route.useSearch();
   const navigate = useNavigate();
-  const { isAuthenticated, user, navigateToLogin } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { location, setLocation } = useSiteLocation();
   const submitBooking = useServerFn(createBooking);
   const fetchAvailability = useServerFn(getMachineAvailability);
@@ -51,6 +51,7 @@ function BookingPage() {
   const [includeCollection, setIncludeCollection] = useState(true);
   const [address, setAddress] = useState("");
   const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [notes, setNotes] = useState("");
   const [projectId, setProjectId] = useState("");
@@ -105,7 +106,7 @@ function BookingPage() {
 
   useEffect(() => {
     if (user?.full_name) setContactName((value) => value || user.full_name);
-    if (user?.email) setContactPhone((value) => value);
+    if (user?.email) setContactEmail((value) => value || user.email);
   }, [user]);
 
   const distanceKm = useMemo(() => {
@@ -131,15 +132,11 @@ function BookingPage() {
     step === 0
       ? Boolean(startDate && endDate) && durationDays > 0 && hours > 0 && !rangeHasUnavailableDate
       : step === 1
-        ? address.trim().length > 3 && contactName.trim().length > 1 && contactPhone.trim().length > 5
+        ? address.trim().length > 3 && contactName.trim().length > 1 && contactEmail.includes("@") && contactPhone.trim().length > 5
         : true;
 
   const submit = async () => {
     if (!machine) return;
-    if (!isAuthenticated) {
-      navigateToLogin();
-      return;
-    }
     setSubmitting(true);
     setError("");
     try {
@@ -156,6 +153,7 @@ function BookingPage() {
           deliveryLat: location.lat,
           deliveryLng: location.lng,
           contactName,
+          contactEmail,
           contactPhone,
           siteNotes: notes,
           projectId: projectId || undefined,
@@ -412,6 +410,17 @@ function BookingPage() {
                   className="mt-1.5 h-11 w-full rounded-xl border border-black/10 px-3 text-[12px] text-navy outline-none placeholder:text-ink/35"
                 />
               </div>
+            </div>
+
+            <div className="mt-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Email for booking updates</p>
+              <input
+                type="email"
+                value={contactEmail}
+                onChange={(event) => setContactEmail(event.target.value)}
+                placeholder="you@example.com"
+                className="mt-1.5 h-11 w-full rounded-xl border border-black/10 px-3 text-[12px] text-navy outline-none placeholder:text-ink/35"
+              />
             </div>
 
             <p className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-ink/40">Site access notes</p>
