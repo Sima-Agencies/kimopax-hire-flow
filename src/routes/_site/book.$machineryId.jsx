@@ -1,16 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, ChevronLeft, Loader2, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { Image } from "@/components/ui/image";
 import TopBar from "@/components/TopBar";
-import { useAuth } from "@/lib/AuthContext";
+import { readLocalBookings, readLocalProfile, saveLocalBooking } from "@/lib/local-profile";
 import { formatZAR } from "@/lib/format";
 import { roadDistanceKm, travelMinutes } from "@/lib/geo";
 import { buildQuote } from "@/lib/pricing";
-import { createBooking, getMachineAvailability } from "@/lib/server-fns";
+import { getMachineAvailability } from "@/lib/server-fns";
 import AvailabilityCalendar from "@/components/booking/AvailabilityCalendar";
 import LocationPicker from "@/components/home/LocationPicker";
 import { useSiteLocation } from "@/hooks/useSiteLocation";
@@ -27,13 +26,10 @@ function BookingPage() {
   const { machineryId } = Route.useParams();
   const { mode } = Route.useSearch();
   const navigate = useNavigate();
-  const { isAuthenticated, user } = useAuth();
   const { location, setLocation } = useSiteLocation();
-  const submitBooking = useServerFn(createBooking);
   const fetchAvailability = useServerFn(getMachineAvailability);
 
   const [machine, setMachine] = useState(null);
-  const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState(0);
   const [submitting, setSubmitting] = useState(false);
@@ -54,7 +50,7 @@ function BookingPage() {
   const [contactEmail, setContactEmail] = useState("");
   const [contactPhone, setContactPhone] = useState("");
   const [notes, setNotes] = useState("");
-  const [projectId, setProjectId] = useState("");
+  const [projectName, setProjectName] = useState("");
 
   useEffect(() => {
     const tomorrow = new Date();
@@ -72,10 +68,6 @@ function BookingPage() {
         const record = await base44.entities.Machinery.get(machineryId);
         if (!active) return;
         setMachine(record);
-        if (isAuthenticated) {
-          const mine = await base44.entities.Project.list({ sort: "-created_date", limit: 20 });
-          if (active) setProjects(mine?.items || []);
-        }
       } catch {
         if (active) setMachine(null);
       } finally {
@@ -85,7 +77,7 @@ function BookingPage() {
     return () => {
       active = false;
     };
-  }, [machineryId, isAuthenticated]);
+  }, [machineryId]);
 
   useEffect(() => {
     let active = true;
@@ -105,9 +97,11 @@ function BookingPage() {
   }, [machineryId, fetchAvailability]);
 
   useEffect(() => {
-    if (user?.full_name) setContactName((value) => value || user.full_name);
-    if (user?.email) setContactEmail((value) => value || user.email);
-  }, [user]);
+    const profile = readLocalProfile();
+    if (profile?.full_name) setContactName((value) => value || profile.full_name);
+    if (profile?.email) setContactEmail((value) => value || profile.email);
+    if (profile?.phone) setContactPhone((value) => value || profile.phone);
+  }, []);
 
   const distanceKm = useMemo(() => {
     if (!machine) return 0;
@@ -120,8 +114,13 @@ function BookingPage() {
   }, [startDate, endDate]);
   const rangeHasUnavailableDate = useMemo(() => {
     if (!startDate || !endDate) return false;
-    return busyDates.some((day) => day >= startDate && day <= endDate);
-  }, [busyDates, startDate, endDate]);
+    const liveConflict = busyDates.some((day) => day >= startDate && day <= endDate);
+    const localConflict = readLocalBookings().some((booking) =>
+      booking.machinery_id === machineryId && booking.status !== "cancelled" &&
+      startDate <= (booking.end_date || booking.start_date) && endDate >= booking.start_date
+    );
+    return liveConflict || localConflict;
+  }, [busyDates, startDate, endDate, machineryId]);
 
   const quote = useMemo(() => {
     if (!machine) return null;
@@ -140,30 +139,38 @@ function BookingPage() {
     setSubmitting(true);
     setError("");
     try {
-      const result = await submitBooking({
-        data: {
-          machineryId: machine.id,
-          startDate,
-          endDate,
-          startTime: time,
-          hoursPerDay: Number(hours),
-          withOperator,
-          includeCollection,
-          deliveryAddress: address,
-          deliveryLat: location.lat,
-          deliveryLng: location.lng,
-          contactName,
-          contactEmail,
-          contactPhone,
-          siteNotes: notes,
-          projectId: projectId || undefined,
-          projectName: projects.find((item) => item.id === projectId)?.name,
-        },
-      });
-      setConfirmed(result.booking);
+      if (rangeHasUnavailableDate) throw new Error("Those dates are no longer available. Choose another range.");
+      const booking = {
+        id: `local-${Date.now()}`,
+        reference: `KX-${Math.random().toString(36).slice(2, 7).toUpperCase()}`,
+        machinery_id: machine.id,
+        machinery_name: machine.name,
+        machinery_image: machine.image_url,
+        supplier_name: machine.supplier_name,
+        start_date: startDate,
+        end_date: endDate,
+        start_time: time,
+        days: durationDays,
+        hours: quote.billableHours,
+        delivery_address: address,
+        delivery_lat: location.lat,
+        delivery_lng: location.lng,
+        contact_name: contactName,
+        contact_email: contactEmail,
+        contact_phone: contactPhone,
+        site_notes: notes,
+        project_name: projectName,
+        with_operator: withOperator,
+        include_collection: includeCollection,
+        total: quote.total,
+        status: "pending-local",
+        saved_at: new Date().toISOString(),
+      };
+      saveLocalBooking(booking);
+      setConfirmed(booking);
       setStep(3);
     } catch (submitError) {
-      setError(submitError?.message || "The booking could not be submitted. Please try again.");
+      setError(submitError?.message || "Could not save this request on the device. Try again.");
     } finally {
       setSubmitting(false);
     }
@@ -195,11 +202,10 @@ function BookingPage() {
           <CheckCircle2 className="h-8 w-8" />
         </div>
         <h1 className="mt-5 text-center text-[19px] font-semibold text-navy">
-          {mode === "quote" ? "Quotation requested" : "Booking request sent"}
+          {mode === "quote" ? "Quote saved on this device" : "Request saved on this device"}
         </h1>
         <p className="mt-2 text-center text-[11.5px] font-light leading-relaxed text-ink/55">
-          Reference {confirmed.reference}. The supplier confirms availability before the machine is reserved for your
-          date.
+          Reference {confirmed.reference}. This request is saved only in this browser on this device.
         </p>
 
         <div className="mt-6 rounded-[22px] border border-black/5 p-4">
@@ -218,7 +224,7 @@ function BookingPage() {
             <p className="text-[14px] font-semibold text-navy">{formatZAR(confirmed.total)}</p>
           </div>
           <p className="mt-3 rounded-xl bg-mist px-3 py-2 text-[10px] leading-relaxed text-ink/55">
-            Save reference {confirmed.reference} for follow-up. The Kimopax team has been notified and will confirm availability and final charges.
+            Save reference {confirmed.reference} for follow-up. Kimopax has not been notified; please contact the team separately to submit this request. No payment has been collected.
           </p>
         </div>
         <button
@@ -427,19 +433,8 @@ function BookingPage() {
               className="mt-1.5 w-full rounded-xl border border-black/10 px-3 py-2.5 text-[12px] text-navy outline-none placeholder:text-ink/35"
             />
 
-            <p className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-ink/40">Project</p>
-            <select
-              value={projectId}
-              onChange={(event) => setProjectId(event.target.value)}
-              className="mt-1.5 h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-[12px] text-navy"
-            >
-              <option value="">Not linked to a project</option>
-              {projects.map((project) => (
-                <option key={project.id} value={project.id}>
-                  {project.name}
-                </option>
-              ))}
-            </select>
+            <p className="mt-4 text-[10px] font-semibold uppercase tracking-wider text-ink/40">Project (optional)</p>
+            <input value={projectName} onChange={(event) => setProjectName(event.target.value)} placeholder="Project name" className="mt-1.5 h-11 w-full rounded-xl border border-black/10 px-3 text-[12px] text-navy outline-none placeholder:text-ink/35" />
           </>
         )}
 
@@ -503,7 +498,7 @@ function BookingPage() {
             onClick={() => (step === 2 ? submit() : setStep(step + 1))}
             className="rounded-full bg-white px-4 py-2.5 text-[11.5px] font-semibold text-navy disabled:opacity-40"
           >
-            {submitting ? "Sending" : step === 2 ? (mode === "quote" ? "Request quote" : "Confirm request") : "Continue"}
+            {submitting ? "Saving" : step === 2 ? (mode === "quote" ? "Save quote request" : "Save booking request") : "Continue"}
           </button>
         </div>
       </div>
