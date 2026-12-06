@@ -23,6 +23,8 @@ function BookingsPage() {
       try {
         const page = await base44.entities.Booking.list({ sort: "-created_date", limit: 50 });
         if (active) setBookings(page?.items || []);
+      } catch {
+        if (active) setBookings([]);
       } finally {
         if (active) setLoading(false);
       }
@@ -39,7 +41,7 @@ function BookingsPage() {
     <div className="pb-6">
       <div className="rounded-b-[30px] bg-navy px-5 pb-6 pt-7">
         <p className="text-[10px] uppercase tracking-[0.2em] text-brand">Rentals</p>
-        <h1 className="mt-1 text-[22px] font-semibold text-white">My bookings</h1>
+        <h1 className="mt-1 text-[22px] font-semibold text-white">Booking requests</h1>
         <p className="mt-1 text-[11px] font-light text-white/50">
           {active.length} active · {past.length} completed
         </p>
@@ -57,7 +59,7 @@ function BookingsPage() {
             <CalendarDays className="mx-auto h-6 w-6 text-ink/30" />
             <p className="mt-3 text-[13px] font-semibold text-navy">No rentals yet</p>
             <p className="mt-1 text-[10.5px] text-ink/50">
-              Hire machinery for your next site and track it here.
+              Submit a request from any machinery page. You’ll receive a booking reference by email.
             </p>
             <Link
               to="/machinery"
