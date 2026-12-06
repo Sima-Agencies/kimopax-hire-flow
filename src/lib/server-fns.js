@@ -6,9 +6,10 @@ import { roadDistanceKm } from "@/lib/geo";
 
 const bookingInput = z.object({
   machineryId: z.string().min(1),
-  startDate: z.string().min(8).max(20),
+  startDate: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
+  endDate: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
   startTime: z.string().max(10).optional(),
-  hours: z.number().min(1).max(600),
+  hoursPerDay: z.number().min(1).max(24),
   withOperator: z.boolean().optional(),
   includeCollection: z.boolean().optional(),
   deliveryAddress: z.string().min(3).max(300),
@@ -21,8 +22,8 @@ const bookingInput = z.object({
   projectName: z.string().max(120).optional(),
 });
 
-// Reserves a machine for a date, recomputes the price from the stored listing
-// and refuses a second live booking of the same machine on the same day.
+// Reserves a machine for a date range, recomputes the price from the stored listing
+// and refuses any overlapping live booking.
 export const createBooking = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(bookingInput)
@@ -36,6 +37,15 @@ export const createBooking = createServerFn({ method: "POST" })
       throw new Error("This machine is in maintenance and cannot be booked right now.");
     }
 
+    const startMs = Date.parse(`${data.startDate}T00:00:00Z`);
+    const endMs = Date.parse(`${data.endDate}T00:00:00Z`);
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs < startMs) {
+      throw new Error("Choose a valid rental date range.");
+    }
+    const days = Math.floor((endMs - startMs) / 86400000) + 1;
+    if (days > 365) throw new Error("A rental cannot exceed 365 days.");
+    const totalHours = data.hoursPerDay * days;
+
     const distanceKm = roadDistanceKm(
       { lat: data.deliveryLat, lng: data.deliveryLng },
       { lat: machine.lat, lng: machine.lng }
@@ -43,19 +53,21 @@ export const createBooking = createServerFn({ method: "POST" })
 
     const quote = buildQuote({
       machine,
-      hours: data.hours,
+      hours: totalHours,
       distanceKm,
       withOperator: Boolean(data.withOperator),
       includeCollection: data.includeCollection !== false,
     });
 
-    const sameDay = await admin.entities.Booking.filter({
-      machinery_id: machine.id,
-      start_date: data.startDate,
+    const existing = await admin.entities.Booking.filter({ machinery_id: machine.id });
+    const overlaps = (existing || []).some((item) => {
+      if (item.status === "cancelled") return false;
+      const existingStart = item.start_date;
+      const existingEnd = item.end_date || item.start_date;
+      return existingStart && data.startDate <= existingEnd && data.endDate >= existingStart;
     });
-    const blocking = (sameDay || []).filter((item) => item.status !== "cancelled");
-    if (blocking.length) {
-      throw new Error("That machine is already reserved for the selected date. Pick another date or supplier.");
+    if (overlaps) {
+      throw new Error("That machine is already reserved for part of those dates. Choose another range or supplier.");
     }
 
     const reference = `KX-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
@@ -75,9 +87,10 @@ export const createBooking = createServerFn({ method: "POST" })
       delivery_lat: data.deliveryLat,
       delivery_lng: data.deliveryLng,
       start_date: data.startDate,
+      end_date: data.endDate,
       start_time: data.startTime || "07:00",
       hours: quote.billableHours,
-      days: 1,
+      days,
       distance_km: distanceKm,
       hourly_rate: quote.hourlyRate,
       rental_subtotal: quote.rental,
@@ -173,7 +186,15 @@ export const getMachineAvailability = createServerFn({ method: "GET" })
       ...new Set(
         (bookings || [])
           .filter((booking) => booking.status !== "cancelled" && booking.start_date)
-          .map((booking) => booking.start_date)
+          .flatMap((booking) => {
+            const start = new Date(`${booking.start_date}T00:00:00Z`);
+            const end = new Date(`${booking.end_date || booking.start_date}T00:00:00Z`);
+            const dates = [];
+            for (const day = new Date(start); day <= end && dates.length < 365; day.setUTCDate(day.getUTCDate() + 1)) {
+              dates.push(day.toISOString().slice(0, 10));
+            }
+            return dates;
+          })
       ),
     ];
     return { busyDates };
