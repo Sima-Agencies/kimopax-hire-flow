@@ -132,7 +132,7 @@ function BookingPage() {
     step === 0
       ? Boolean(startDate && endDate) && durationDays > 0 && hours > 0 && !rangeHasUnavailableDate
       : step === 1
-        ? address.trim().length > 3 && contactName.trim().length > 1 && contactEmail.includes("@") && contactPhone.trim().length > 5
+        ? address.trim().length > 3 && contactName.trim().length > 1 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail) && contactPhone.trim().length > 5
         : true;
 
   const submit = async () => {
@@ -312,7 +312,7 @@ function BookingPage() {
               </div>
               <input
                 type="range"
-                min={Math.max(1, machine.min_hours || 1)}
+                min={1}
                 max={24}
                 step={1}
                 value={hours}
