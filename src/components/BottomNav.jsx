@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { CalendarDays, Home, Truck, User, Wrench } from "lucide-react";
+import { CalendarDays, Home, Truck, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
@@ -7,7 +7,6 @@ const ITEMS = [
   { to: "/machinery", label: "Machinery", icon: Truck },
   { to: "/bookings", label: "Bookings", icon: CalendarDays },
   { to: "/services", label: "Services", icon: Wrench },
-  { to: "/profile", label: "Profile", icon: User },
 ];
 
 export default function BottomNav() {
