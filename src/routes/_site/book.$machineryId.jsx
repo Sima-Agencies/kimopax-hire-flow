@@ -217,15 +217,10 @@ function BookingPage() {
             <p className="text-[11px] text-ink/50">Estimated total</p>
             <p className="text-[14px] font-semibold text-navy">{formatZAR(confirmed.total)}</p>
           </div>
+          <p className="mt-3 rounded-xl bg-mist px-3 py-2 text-[10px] leading-relaxed text-ink/55">
+            Save reference {confirmed.reference} for follow-up. The Kimopax team has been notified and will confirm availability and final charges.
+          </p>
         </div>
-
-        <Link
-          to="/bookings/$bookingId"
-          params={{ bookingId: confirmed.id }}
-          className="mt-5 block rounded-full bg-navy py-3 text-center text-[12px] font-semibold text-white"
-        >
-          Track this booking
-        </Link>
         <button
           type="button"
           onClick={() => navigate({ to: "/machinery" })}
@@ -413,7 +408,7 @@ function BookingPage() {
             </div>
 
             <div className="mt-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Email for booking updates</p>
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-ink/40">Contact email</p>
               <input
                 type="email"
                 value={contactEmail}
@@ -478,7 +473,7 @@ function BookingPage() {
             </div>
 
             <p className="mt-3 rounded-2xl bg-mist/60 px-4 py-3 text-[10px] leading-relaxed text-ink/55">
-              This is an estimated booking request. The supplier confirms availability and final transport charges. Payment will be added after the Kimopax merchant gateway is connected; no payment is collected in this step.
+              This is an estimated booking request. The supplier confirms availability and final transport charges. Payment will be added after the Kimopax merchant gateway is connected; no payment is collected now.
             </p>
 
             {error && <p className="mt-3 rounded-xl bg-brick/10 px-3 py-2 text-[10.5px] text-brick">{error}</p>}
