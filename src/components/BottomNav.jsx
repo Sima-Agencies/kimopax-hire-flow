@@ -1,11 +1,12 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, Truck, Wrench } from "lucide-react";
+import { Home, Truck, UserRound, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { to: "/", label: "Home", icon: Home },
   { to: "/machinery", label: "Machinery", icon: Truck },
   { to: "/services", label: "Services", icon: Wrench },
+  { to: "/login", label: "Account", icon: UserRound },
 ];
 
 export default function BottomNav() {
