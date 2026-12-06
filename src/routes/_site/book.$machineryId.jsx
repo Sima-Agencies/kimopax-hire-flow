@@ -41,7 +41,8 @@ function BookingPage() {
   const [busyDates, setBusyDates] = useState([]);
   const [availabilityLoading, setAvailabilityLoading] = useState(true);
 
-  const [date, setDate] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [time, setTime] = useState("07:00");
   const [hours, setHours] = useState(8);
   const [withOperator, setWithOperator] = useState(false);
@@ -55,7 +56,10 @@ function BookingPage() {
   useEffect(() => {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    setDate(tomorrow.toISOString().slice(0, 10));
+    const followingDay = new Date(tomorrow);
+    followingDay.setDate(followingDay.getDate() + 1);
+    setStartDate(toLocalIsoDate(tomorrow));
+    setEndDate(toLocalIsoDate(followingDay));
   }, []);
 
   useEffect(() => {
@@ -107,14 +111,23 @@ function BookingPage() {
     return roadDistanceKm(location, { lat: machine.lat, lng: machine.lng });
   }, [machine, location]);
 
+  const durationDays = useMemo(() => {
+    if (!startDate || !endDate || endDate < startDate) return 0;
+    return Math.floor((Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86400000) + 1;
+  }, [startDate, endDate]);
+  const rangeHasUnavailableDate = useMemo(() => {
+    if (!startDate || !endDate) return false;
+    return busyDates.some((day) => day >= startDate && day <= endDate);
+  }, [busyDates, startDate, endDate]);
+
   const quote = useMemo(() => {
     if (!machine) return null;
-    return buildQuote({ machine, hours, distanceKm, withOperator, includeCollection });
-  }, [machine, hours, distanceKm, withOperator, includeCollection]);
+    return buildQuote({ machine, hours: hours * Math.max(durationDays, 1), distanceKm, withOperator, includeCollection });
+  }, [machine, hours, durationDays, distanceKm, withOperator, includeCollection]);
 
   const canContinue =
     step === 0
-      ? Boolean(date) && hours > 0 && !busyDates.includes(date)
+      ? Boolean(startDate && endDate) && durationDays > 0 && hours > 0 && !rangeHasUnavailableDate
       : step === 1
         ? address.trim().length > 3 && contactName.trim().length > 1 && contactPhone.trim().length > 5
         : true;
